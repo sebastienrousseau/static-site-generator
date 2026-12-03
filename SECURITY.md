@@ -6,7 +6,7 @@
 
 If you have discovered a security vulnerability in SSG, **do not open a
 public issue**. Email the maintainer at
-[sebastian.rousseau@gmail.com](mailto:sebastian.rousseau@gmail.com)
+[GitHub private reporting](https://github.com/sebastienrousseau/static-site-generator/security/advisories/new)
 with:
 
 - A description of the vulnerability and its impact

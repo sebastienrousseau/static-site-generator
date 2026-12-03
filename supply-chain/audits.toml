@@ -2,7 +2,7 @@
 # cargo-vet audits file
 
 [[audits.ammonia]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "4.1.3 -> 4.1.4"
 notes = "SVG attributeName XSS fix; tightens sanitisation; 0 unsafe."
@@ -25,13 +25,13 @@ delta = "4.1.8 -> 4.2.4"
 notes = "Delta 4.1.8 -> 4.2.4: security release for RUSTSEC-2021-0157 and RUSTSEC-2021-0158 (CSS url() escaping and SVG animation href rewriting) and html5ever 0.40 bump; unsafe-mentioning lines +0/-0, no build.rs."
 
 [[audits.base64]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.13.1"
 notes = "Reviewed crates.io source. #![forbid(unsafe_code)]; no build.rs, no proc-macro, no network, no process spawning, no env/credential access. Pure base64 encode/decode; the only grep hits for `unsafe` are comments explaining why unsafe was avoided."
 
 [[audits.base64]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.22.1"
 notes = "Reviewed crates.io source. #![forbid(unsafe_code)]; no build.rs, no proc-macro, no network, no process spawning, no env/credential access. Pure base64 engine; `unsafe` grep hits are comments only."
@@ -61,7 +61,7 @@ delta = "0.55.0 -> 0.56.0"
 notes = "Full source diff read. No unsafe added or changed; build.rs unchanged; no new fs, network, process or env access in library code. Fixes several DoS cases (table autocomplete cap, emphasis mod-three, relaxed autolink rescans, footnotes, header ids, recursive collect_text). The tagfilter extension is removed (a compile error if used). HTML and href escaping are rewritten on memchr-n with the same byte sets and outputs, so their correctness rests on memchr-n match iteration, audited separately. Default HTML output unchanged except fences indented with tabs."
 
 [[audits.console]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.15.11 -> 0.16.4"
 notes = "no_std refactor; 1 unsafe = standard termios raw-mode."
@@ -85,7 +85,7 @@ version = "0.1.0"
 notes = "Read all of src/lib.rs. The #[simd] proc macro moves a function body into a closure passed to fearless_simd::__fearless_simd_dispatch!, taking the token through ExtractToken on the first typed parameter. It emits no unsafe itself; the only unsafe is in fearless_simd dispatch_entry, keyed to the genuine token level, and the user body stays outside any unsafe block. Rejects async, const, variadic, naked and track_caller functions. No file, network, process or env access at expansion; include_str of its own README is docs only."
 
 [[audits.frontmatter-gen]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.6"
 notes = "Same-author crate, reviewed from the exact published crates.io source. #![forbid(unsafe_code)]; build.rs is a version_check rustc-version gate only; no network, no process spawning, no proc-macro. std::env reads are documented config knobs (MAX_FRONTMATTER_SIZE, MAX_NESTING_DEPTH, VALIDATE_STRUCTURE) with parse-or-default fallback. Filesystem removal (ssg.rs remove_dir_all) is limited to the caller-supplied output_dir."
@@ -97,13 +97,13 @@ delta = "0.2.15 -> 0.3.0"
 notes = "Delta 0.2.15 -> 0.3.0: transitive dependency via mdx-gen 0.0.7; no new dependencies or build.rs changes."
 
 [[audits.html-generator]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.3"
 notes = "Same-author crate, reviewed from the exact published crates.io source. Zero unsafe blocks (no forbid attribute, but the only `unsafe` grep hits are comrak's render.unsafe_ flag); build.rs is a version_check rustc-version gate only; no network, no process spawning, no env access, no fs deletion. Caveat disclosed: comrak raw-HTML passthrough (render.unsafe_ = true) is unconditionally enabled in this version — safe for trusted own-content markdown (ssg's use), but callers feeding untrusted markdown must sanitize downstream."
 
 [[audits.html-generator]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.6"
 notes = "Same-author crate, reviewed from the exact published crates.io source. #![forbid(unsafe_code)]; build.rs is a version_check rustc-version gate only; no network, no process spawning, no fs deletion. Raw-HTML passthrough is opt-in (allow_unsafe_html defaults to false) with ammonia sanitization available. Single env read (HTML_GENERATOR_EMOJI_DATA) loads an alternate emoji dataset from a caller-controlled path, falling back to the bundled include_str! data."
@@ -127,13 +127,13 @@ delta = "0.39.0 -> 0.40.1"
 notes = "Delta 0.39.0 -> 0.40.1 (5 files, +1613/-566; 4 .rs files): unsafe-mentioning lines +0/-0; no build.rs; adds memchr."
 
 [[audits.http-handle]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.4"
 notes = "Same-author crate (AGPL-3.0; consumed by ssg's dev-server path only, never linked into build output). Reviewed from the exact published crates.io source. build.rs is a version_check rustc-version gate only; no proc-macro; network use (std::net/tokio TCP) is the crate's declared purpose as an HTTP server. unsafe sites inspected individually: test-only std::env set_var/remove_var pairs, and one libc::sendfile FFI call (Linux-only, feature high-perf) with bounded chunk sizes and owned fds. EnvSecretProvider reads only explicitly namespaced env keys configured by the caller — no ambient credential harvesting."
 
 [[audits.http-handle]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.5"
 notes = "Same-author crate (AGPL-3.0; dev-server-only in ssg). Reviewed from the exact published crates.io source. #![deny(unsafe_code)] with documented, safety-commented allow sites: the Linux sendfile FFI path and Rust-2024 test-only env mutations. build.rs is a version_check rustc-version gate only; network use is the declared HTTP-server function; no process spawning; no ambient credential access."
@@ -145,7 +145,7 @@ delta = "0.0.7 -> 0.0.10"
 notes = 'Same-author crate (sebastienrousseau/http-handle). Delta 0.0.7 -> 0.0.10: replaces deprecated AtomicUsize::fetch_update with compare_exchange_weak loop, updates euxis-commons to 0.0.6 (features = ["error", "time"]), raises rust-version to 1.89.0.'
 
 [[audits.indicatif]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.17.11 -> 0.18.6"
 notes = "Reviewed by maintainer (delta diff): legitimate advisory/version update; no unsafe/net/proc/fs red flags."
@@ -174,13 +174,13 @@ delta = "0.39.0 -> 0.40.0"
 notes = "Delta 0.39.0 -> 0.40.0 (1 file, +3/-3; 0 .rs files): unsafe-mentioning lines +0/-0; no build.rs; no dependency added or dropped."
 
 [[audits.mdx-gen]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.1"
 notes = "Same-author crate, reviewed from the exact published crates.io source (4 source files). Zero unsafe blocks; build.rs is a version_check rustc-version gate only; no network, no process spawning, no env access, no fs deletion. comrak raw-HTML passthrough enabled (trusted-content markdown pipeline)."
 
 [[audits.mdx-gen]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.2"
 notes = "Same-author crate, reviewed from the exact published crates.io source (4 source files, near-identical to 0.0.1 modulo the comrak field rename to r#unsafe). Zero unsafe blocks; build.rs is a version_check rustc-version gate only; no network, no process spawning, no env access, no fs deletion."
@@ -210,7 +210,7 @@ delta = "0.1.9 -> 0.1.10"
 notes = "One kernel change in src/vector/kernels.rs: OneRange checks start <= b <= last as (b - start) wrapping <= (last - start), equivalent whenever start <= last. Every path into OneRange::new guarantees that: as_contiguous_range builds it from the lowest and highest set bits, the member path requires a filled sorted span, and add_byte_range drops inverted ranges. fearless_simd u8 sub wraps (fallback wrapping_sub, SSE2 _mm_sub_epi8) and simd_le on u8 is an unsigned compare. No unsafe, I/O or build script changes; CI action pin bumps."
 
 [[audits.metadata-gen]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.4"
 notes = "Same-author crate, reviewed from the exact published crates.io source (5 source files). #![forbid(unsafe_code)]; zero unsafe blocks; build.rs is a version_check rustc-version gate only; no network, no process spawning, no env access, no fs deletion."
@@ -246,7 +246,7 @@ delta = "8.2.0 -> 8.2.1"
 notes = "macOS FSEvents backend moves from fsevent-sys to objc2 bindings: CoreFoundation FFI calls, two C callbacks and two Send wrappers. New file writes and removals are in test modules only. rust-version 1.85."
 
 [[audits.noyalib]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.12"
 notes = 'Same-author crate, reviewed from the published crates.io source. #![forbid(unsafe_code)] enforced at lib.rs:342 — all grep hits for the string "unsafe" are doc comments describing this guarantee, not code. build.rs runs only `rustc --version` (via the RUSTC env var) to detect a nightly toolchain for an optional SIMD feature gate; no network access, no arbitrary command execution. No unsafe FFI, no ambient file/network I/O outside the documented YAML parse/serialize surface.'
@@ -294,7 +294,7 @@ delta = "0.13.1 -> 0.14.0"
 notes = "One new unsafe: casting u8, i8 and bool slices to a byte slice for hashing, sound since these are size 1, align 1 and every value is a valid byte. Hashing is portable across endianness and pointer width and slices are length-prefixed, so hashes differ from 0.13 but are deterministic. Optional ptrhash module is plain arithmetic. No I/O."
 
 [[audits.plist]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "1.9.0 -> 1.10.0"
 notes = "Reviewed by maintainer (delta diff): legitimate advisory/version update; no unsafe/net/proc/fs red flags."
@@ -318,7 +318,7 @@ delta = "0.13.4 -> 0.13.6"
 notes = "RUSTSEC-2026-0414 fix: prevents exponential event growth on wikilinks with empty display text (`[[a|]]`). No unsafe, I/O, network or build script changes."
 
 [[audits.quick-xml]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.40.1 -> 0.41.0"
 notes = "Reviewed by maintainer (delta diff): legitimate advisory/version update; no unsafe/net/proc/fs red flags."
@@ -330,7 +330,7 @@ delta = "0.4.0 -> 0.5.0"
 notes = "Port to rand_core 0.10 traits; generator arithmetic unchanged. No unsafe, I/O or build script."
 
 [[audits.rss-gen]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.5"
 notes = "Same-author crate, reviewed from the exact published crates.io source. #![forbid(unsafe_code)]; zero unsafe blocks; build.rs is a version_check rustc-version gate only; no network, no process spawning, no env access, no fs deletion. Pure RSS/Atom XML generation and parsing."
@@ -383,7 +383,7 @@ version = "0.0.7"
 notes = "Same-author crate (sebastienrousseau/sitemap-gen). #![forbid(unsafe_code)]; replaces quick-xml with oxml 0.0.13; no build.rs, proc-macro, network, or process access."
 
 [[audits.staticdatagen]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.9"
 notes = "Same-author crate, reviewed from the exact published crates.io source (37 files). #![forbid(unsafe_code)]; build.rs is a version_check rustc-version gate only; no network. Finding disclosed: macros/shell_macros.rs exposes CommandExecutor, an opt-in API that runs caller-supplied strings via `sh -c` with an explicit no-sanitization warning in its docs. It executes nothing on its own, is not reachable from ssg's build pipeline (ssg CI enforces a no-shellout lint), and is safe as long as callers pass trusted strings. fs::remove_dir_all calls operate only on caller-supplied directories (public_dir cleanup)."
@@ -395,7 +395,7 @@ version = "0.0.28"
 notes = "Same-author crate (sebastienrousseau/staticdatagen). #![forbid(unsafe_code)]; replaces quick-xml with oxml 0.0.13 across element, file, news_sitemap, and json modules, updates rss-gen to 0.0.13 and sitemap-gen to 0.0.7, and trims metadata-gen features to drop quick-xml and tokio."
 
 [[audits.staticdatagen]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.0.9 -> 0.0.10"
 notes = "Delta review of the v0.0.10 release (2026-06-28, PR #72) against the fully-audited 0.0.9 baseline, performed 2026-07-03/04 from the local checkout fast-forwarded to the released tag while preparing the 0.0.11 fixes. Delta closes upstream #67-#71: compiler/service.rs staging simplifications, recursive nested-locale content walk, staticweaver 0.0.3 + rss-gen 0.0.6 dep bumps. No new unsafe, no new build.rs logic, no new network or process-spawn surface in the delta; the pre-existing opt-in CommandExecutor caveat from the 0.0.9 audit is unchanged."
@@ -413,7 +413,7 @@ delta = "0.0.28 -> 0.0.30"
 notes = "Same-author crate (sebastienrousseau/staticdatagen). Delta 0.0.28 -> 0.0.30: updates metadata-gen to 0.0.9, html-generator to 0.0.15, http-handle to 0.0.10, langweave to 0.0.4, and staticweaver to 0.0.8; #![forbid(unsafe_code)]."
 
 [[audits.staticweaver]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.0.2"
 notes = "Same-author crate, reviewed from the exact published crates.io source. #![forbid(unsafe_code)]; no build.rs; zero unsafe blocks; no process spawning; no fs deletion. Network access exists only behind the non-default `remote-templates` feature (reqwest GET of a caller-supplied template URL with 10 s timeout, 1 MiB body cap, and content-type check); staticdatagen 0.0.9 consumes it with default features, so no network code is compiled into this workspace."
@@ -449,7 +449,7 @@ delta = "1.53.3 -> 1.54.1"
 notes = "RUSTSEC-2026-0386 fix: deprecates safe AsyncFd::new/with_interest/try_new/try_with_interest constructors in favor of unsafe AsyncFd::register/register_with_interest requiring valid owned file descriptors. No build.rs, network, or process changes."
 
 [[audits.unit-prefix]]
-who = "Sebastien Rousseau <sebastian.rousseau@gmail.com>"
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 version = "0.5.2"
 notes = "Reviewed full source: tiny no-dep, no-unsafe unit formatter."
