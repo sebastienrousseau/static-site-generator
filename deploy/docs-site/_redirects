@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# rustdoc links every page by file name (index.html, struct.X.html), and
+# html_handling is "none" so those paths are served without a redirect.
+# A bare directory URL goes to its index.html.
+/ /ssg/index.html 301
+/ssg /ssg/index.html 301
+/*/ /:splat/index.html 301

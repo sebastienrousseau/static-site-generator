@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Builds the rustdoc API reference and deploys it to Cloudflare as
+# Workers static assets (deploy/docs-site/README.md).
+# - pull request: validate the config with a dry run, no credentials.
+# - push to a feat/** branch (or a manual run off main): deploy the
+#   workers.dev preview only.
+# - push to main: deploy production, serving docs.static-site-generator.com.
+# document.yml still deploys GitHub Pages until production is verified.
+name: Docs (Cloudflare)
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-cloudflare-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WRANGLER_VERSION: "4.168.0"
+  WRANGLER_CONFIG: deploy/docs-site/wrangler.jsonc
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Dry run (preview and production)
+        run: |
+          mkdir -p target/doc
+          npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run -c "${WRANGLER_CONFIG}" --env=""
+          npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run -c "${WRANGLER_CONFIG}" --env=production
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+
+      - name: Build the API reference
+        # Same command as document.yml; see the note there on docsrs.
+        run: cargo doc --no-deps --all-features --workspace
+
+      - name: Add the host files and check the Workers limits
+        # Workers static assets: at most 100,000 files, 25 MiB each.
+        run: |
+          set -euo pipefail
+          cp deploy/docs-site/_headers deploy/docs-site/_redirects deploy/docs-site/404.html target/doc/
+          files=$(find target/doc -type f | wc -l)
+          big=$(find target/doc -type f -size +25M)
+          echo "target/doc: ${files} files"
+          if [ "${files}" -gt 100000 ] || [ -n "${big}" ]; then
+            echo "::error::target/doc exceeds the Workers static assets limits: ${big}"
+            exit 1
+          fi
+
+      - name: Deploy preview (workers.dev)
+        if: github.ref != 'refs/heads/main'
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: ${{ env.WRANGLER_VERSION }}
+          command: deploy -c deploy/docs-site/wrangler.jsonc --env=""
+
+      - name: Deploy production
+        if: github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: ${{ env.WRANGLER_VERSION }}
+          command: deploy -c deploy/docs-site/wrangler.jsonc --env=production

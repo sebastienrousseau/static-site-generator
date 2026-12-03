@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0 OR MIT
+# Security headers for every response. rustdoc's only inline script
+# preloads fonts (and differs per page depth, so it cannot be hashed);
+# blocking it costs the preload, not the fonts. Style attributes are
+# rustdoc's own (table alignment). Images: the favicon on cloudcdn.pro
+# and badges in crate READMEs.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: https://cloudcdn.pro https://img.shields.io; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), geolocation=(), microphone=()
+  Cross-Origin-Opener-Policy: same-origin
+
+/static.files/*
+  Cache-Control: public, max-age=31536000, immutable
