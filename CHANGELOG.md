@@ -7,6 +7,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`glama.json` and the Glama badge** for the `ssg-mcp` server, so
+  the Glama MCP directory can list it under
+  `sebastienrousseau/static-site-generator`. The manifest describes
+  release 0.0.77 and installs with `cargo install ssg-mcp --locked`.
+
+### Changed
+
+- **docs.static-site-generator.com moves to Cloudflare Workers static
+  assets** (`deploy/docs-site/`, `.github/workflows/docs-cloudflare.yml`).
+  `feat/**` branches deploy a workers.dev preview and `main` deploys
+  production. `/` answers a 301 to `/ssg/index.html` instead of a
+  meta-refresh page, a missing page answers 404 with a `noindex` page,
+  and every response carries a Content Security Policy and the other
+  security headers. `document.yml` keeps deploying GitHub Pages until
+  the Cloudflare production deploy is verified.
+
 ## [0.0.77] - 2026-11-22
 
 ### Security

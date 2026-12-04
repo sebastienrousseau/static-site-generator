@@ -102,3 +102,6 @@ crates/ssg-search/pkg/
 
 # Rendered mdBook output (build artefact; see book.toml).
 /book/
+
+# Wrangler local dev state (wrangler dev)
+.wrangler/

@@ -20,6 +20,7 @@
   <a href="#minimum-supported-rust-version"><img src="https://img.shields.io/badge/MSRV-1.89.0-dea584.svg?style=for-the-badge&logo=rust" alt="MSRV 1.89.0" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/sebastienrousseau/static-site-generator"><img src="https://img.shields.io/ossf-scorecard/github.com/sebastienrousseau/static-site-generator?style=for-the-badge&label=openssf%20scorecard" alt="OpenSSF Scorecard" /></a>
   <a href="https://www.bestpractices.dev/projects/14540"><img src="https://img.shields.io/cii/level/14540?style=for-the-badge&label=OpenSSF%20Best%20Practices&logo=openssf" alt="OpenSSF Best Practices" /></a>
+  <a href="https://glama.ai/mcp/servers/sebastienrousseau/static-site-generator"><img src="https://glama.ai/mcp/servers/sebastienrousseau/static-site-generator/badges/score.svg" alt="Glama MCP server score" height="28" /></a>
 </p>
 
 ---

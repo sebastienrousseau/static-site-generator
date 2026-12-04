@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+//
+// docs.static-site-generator.com: the rustdoc API reference as Workers
+// static assets, no script. document.yml builds target/doc, copies the
+// files beside this config into it, and deploys: feat/** branches to the
+// workers.dev preview, main to production (`--env production`).
+{
+  "name": "ssg-docs-preview",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": true,
+  "assets": {
+    "directory": "../../target/doc",
+    // Exact paths, as rustdoc links them (struct.X.html, index.html).
+    "html_handling": "none",
+    // A missing page answers 404 with 404.html, not the crate index.
+    "not_found_handling": "404-page"
+  },
+  "env": {
+    "production": {
+      "name": "ssg-docs",
+      "workers_dev": false,
+      "routes": [
+        { "pattern": "docs.static-site-generator.com/*", "zone_name": "static-site-generator.com" }
+      ]
+    }
+  }
+}
