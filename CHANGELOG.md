@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`glama.json` and the Glama badge** for the `ssg-mcp` server, so
+  the Glama MCP directory can list it under
+  `sebastienrousseau/static-site-generator`. The manifest describes
+  release 0.0.77 and installs with `cargo install ssg-mcp --locked`.
+
 ### Changed
 
 - **docs.static-site-generator.com moves to Cloudflare Workers static

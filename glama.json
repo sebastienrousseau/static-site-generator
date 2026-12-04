@@ -1,0 +1,35 @@
+{
+  "$schema": "https://glama.ai/api/mcp/v1/schemas/glama.json",
+  "maintainers": [
+    "sebastienrousseau"
+  ],
+  "title": "static-site-generator: Model Context Protocol stdio server for the ssg static site generator's RPC surface",
+  "display_name": "SSG MCP",
+  "description": "Model Context Protocol server (crate ssg-mcp) for SSG, the Rust static site generator. It answers initialize, tools/list and tools/call over stdio, line-delimited JSON-RPC 2.0, MCP revision 2024-11-05, and builds its tool list at runtime from the functions registered with #[ssg_rpc] in the running binary, passing their generated JSON Schemas through as inputSchema. The standalone ssg-mcp 0.0.77 binary registers no RPC functions, so its tools/list is empty. No configuration, no secrets, no network access.",
+  "version": "0.0.77",
+  "repository": "https://github.com/sebastienrousseau/static-site-generator",
+  "homepage": "https://staticsitegenerator.com",
+  "license": "MIT OR Apache-2.0",
+  "language": "Rust",
+  "runtime": "cargo",
+  "categories": [
+    "developer-tools"
+  ],
+  "tags": [
+    "mcp",
+    "static-site-generator",
+    "ssg",
+    "json-rpc",
+    "json-schema",
+    "stdio",
+    "rust"
+  ],
+  "mcpServers": {
+    "ssg": {
+      "command": "ssg-mcp"
+    }
+  },
+  "installation": {
+    "cargo": "cargo install ssg-mcp --locked"
+  }
+}
