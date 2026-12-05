@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 //
 // docs.static-site-generator.com: the rustdoc API reference as Workers
-// static assets, no script. document.yml builds target/doc, copies the
+// static assets, no script. docs-cloudflare.yml builds target/doc, copies the
 // files beside this config into it, and deploys: feat/** branches to the
 // workers.dev preview, main to production (`--env production`).
 {

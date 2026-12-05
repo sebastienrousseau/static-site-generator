@@ -5,7 +5,6 @@
 # - push to a feat/** branch (or a manual run off main): deploy the
 #   workers.dev preview only.
 # - push to main: deploy production, serving docs.static-site-generator.com.
-# document.yml still deploys GitHub Pages until production is verified.
 name: Docs (Cloudflare)
 
 on:
@@ -55,7 +54,9 @@ jobs:
       - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
 
       - name: Build the API reference
-        # Same command as document.yml; see the note there on docsrs.
+        # `--cfg docsrs` is not set: it enables `feature(doc_cfg)`, which
+        # needs nightly. docs.rs sets it through
+        # `[package.metadata.docs.rs]` in Cargo.toml.
         run: cargo doc --no-deps --all-features --workspace
 
       - name: Add the host files and check the Workers limits

@@ -24,8 +24,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   production. `/` answers a 301 to `/ssg/index.html` instead of a
   meta-refresh page, a missing page answers 404 with a `noindex` page,
   and every response carries a Content Security Policy and the other
-  security headers. `document.yml` keeps deploying GitHub Pages until
-  the Cloudflare production deploy is verified.
+  security headers.
+
+### Removed
+
+- `document.yml`, the GitHub Pages deploy of the API reference:
+  `docs-cloudflare.yml` now serves docs.static-site-generator.com.
 
 ## [0.0.77] - 2026-11-22
 
