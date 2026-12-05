@@ -734,7 +734,7 @@ make clean        # remove build artifacts
 | Workflow | Trigger | Purpose |
 | :--- | :--- | :--- |
 | `ci.yml` | push, PR | fmt, clippy, test (3 OS), docs lint, install contract, coverage (98% floor), cargo-deny, cargo-vet |
-| `document.yml` | push to main | Build and deploy API docs to GitHub Pages |
+| `docs-cloudflare.yml` | push, PR | Build the API docs and deploy them to Cloudflare Workers |
 | `release.yml` | tag `v*` | Cross-platform binaries, GHCR container, crates.io, AUR |
 | `scheduled.yml` | weekly, tag | Multi-OS portability, axe-core a11y, `CycloneDX` SBOM, benchmarks |
 | `visual.yml` | PR | Playwright screenshots (3 viewports) + axe-core WCAG 2.2 AA |

@@ -7,7 +7,7 @@
 #
 # Build:   mdbook build
 # Serve:   mdbook serve --open
-# Deploy:  .github/workflows/document.yml on release
+# CI:      ci.yml builds it (scripts/build-manual.sh); not deployed
 
 [book]
 title = "SSG — User Manual"
