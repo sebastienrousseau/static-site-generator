@@ -580,7 +580,17 @@ pub fn execute_build_pipeline_with(
     // Master Quality Gate & Compliance Audit
     let audit_report =
         crate::plugins_group::audit::AuditPlugin::audit_directory(site_dir);
-    let audit_path = site_dir.join("quality-gate-report.json");
+    let report_dir = std::env::var_os("SSG_REPORT_DIR")
+        .filter(|v| !v.is_empty())
+        .map_or_else(
+            || site_dir.to_path_buf(),
+            |v| {
+                let dir = PathBuf::from(v);
+                let _ = std::fs::create_dir_all(&dir);
+                dir
+            },
+        );
+    let audit_path = report_dir.join("quality-gate-report.json");
     if let Ok(json_str) = serde_json::to_string_pretty(&audit_report) {
         let _ = std::fs::write(&audit_path, json_str);
     }

@@ -87,6 +87,11 @@ pub struct AgentsConfig {
     #[serde(default)]
     pub rules: HashMap<String, AgentRule>,
 
+    /// Optional logo URL for `/.well-known/ai-plugin.json`. Falls back
+    /// to `{base_url}/favicon.ico` when unset.
+    #[serde(default)]
+    pub logo_url: Option<String>,
+
     /// Default `User-agent: *` rule. When `None`, a permissive
     /// `Allow: /` + `Disallow: /private/` default is emitted.
     #[serde(default)]
@@ -150,6 +155,11 @@ pub struct McpConfig {
     #[serde(default)]
     pub auto_resources: bool,
 
+    /// Optional MCP server version reported in `serverInfo.version`.
+    /// Falls back to `"0.0.0"` when unset (never ssg's own version).
+    #[serde(default)]
+    pub version: Option<String>,
+
     /// Statically-declared MCP tools. Optional — most sites won't
     /// expose any. Authors may extend this list in `ssg.toml`.
     #[serde(default)]
@@ -176,6 +186,7 @@ impl Default for McpConfig {
             url: None,
             protocol_version: default_protocol_version(),
             auto_resources: false,
+            version: None,
             tools: Vec::new(),
             prompts: Vec::new(),
         }
@@ -513,6 +524,7 @@ mod tests {
             url: Some("https://api.example/mcp".to_string()),
             protocol_version: "2025-03-26".to_string(),
             auto_resources: true,
+            version: None,
             tools: vec![McpToolDecl {
                 name: "search".to_string(),
                 description: "Search the site".to_string(),

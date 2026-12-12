@@ -229,7 +229,7 @@ pub fn build_registry(
         "protocolVersion": agents.mcp.protocol_version,
         "serverInfo": {
             "name":    server_name,
-            "version": env!("CARGO_PKG_VERSION"),
+            "version": agents.mcp.version.as_deref().unwrap_or("0.0.0"),
         },
         "transport": {
             "type": agents.mcp.transport,

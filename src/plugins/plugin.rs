@@ -706,8 +706,49 @@ impl PluginManager {
         &self,
         ctx: &PluginContext,
     ) -> Result<(), SsgError> {
+        let timings_path = std::env::var_os("SSG_TIMINGS_JSON")
+            .filter(|v| !v.is_empty())
+            .map(PathBuf::from);
+        let print_timings = std::env::var("SSG_TIMINGS")
+            .is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
+        let collect = timings_path.is_some() || print_timings;
+        let mut entries: Vec<serde_json::Value> = Vec::new();
+
         for plugin in &self.plugins {
-            plugin.after_compile(ctx)?;
+            if collect {
+                let start = std::time::Instant::now();
+                plugin.after_compile(ctx)?;
+                let wall_ms = start.elapsed().as_secs_f64() * 1000.0;
+                if print_timings {
+                    eprintln!(
+                        "[timings] after_compile {} {:.2}ms",
+                        plugin.name(),
+                        wall_ms
+                    );
+                }
+                if timings_path.is_some() {
+                    entries.push(serde_json::json!({
+                        "phase": "after_compile",
+                        "plugin": plugin.name(),
+                        "wall_ms": wall_ms,
+                    }));
+                }
+            } else {
+                plugin.after_compile(ctx)?;
+            }
+        }
+
+        if let Some(path) = timings_path {
+            if let Some(parent) = path.parent() {
+                if !parent.as_os_str().is_empty() {
+                    let _ = fs::create_dir_all(parent);
+                }
+            }
+            if let Ok(body) = serde_json::to_string_pretty(
+                &serde_json::json!({ "plugins": entries }),
+            ) {
+                let _ = fs::write(&path, body);
+            }
         }
         Ok(())
     }

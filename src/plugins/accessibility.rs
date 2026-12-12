@@ -85,8 +85,19 @@ impl Plugin for AccessibilityPlugin {
             }
         }
 
+        let report_dir = std::env::var_os("SSG_REPORT_DIR")
+            .filter(|v| !v.is_empty())
+            .map_or_else(
+                || ctx.site_dir.clone(),
+                |v| {
+                    let dir = std::path::PathBuf::from(v);
+                    let _ = fs::create_dir_all(&dir);
+                    dir
+                },
+            );
+
         // Write the per-page issue report.
-        let report_path = ctx.site_dir.join("accessibility-report.json");
+        let report_path = report_dir.join("accessibility-report.json");
         let json = to_pretty_json(&report, &report_path)?;
         fs::write(&report_path, json).with_path(&report_path)?;
 
@@ -95,7 +106,7 @@ impl Plugin for AccessibilityPlugin {
             html_files.len(),
             &failed_criteria,
         );
-        let matrix_path = ctx.site_dir.join("wcag-compliance.json");
+        let matrix_path = report_dir.join("wcag-compliance.json");
         let json_compliance = to_pretty_json(&compliance, &matrix_path)?;
         fs::write(&matrix_path, json_compliance).with_path(&matrix_path)?;
 
