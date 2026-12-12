@@ -144,10 +144,14 @@ fn regex_like_counts(text: &str, unit: &str) -> Vec<usize> {
                 .rev()
                 .collect();
             if !digits.is_empty() {
-                // Skip version-like contexts ("v0.0.47 capability"), where
-                // the digits are part of a version string.
+                // Skip version-like contexts ("v0.0.47 capability") and
+                // numbered filenames ("docs/adr/0011-plugin-sandbox-contract.md"),
+                // where the digits are not a count.
                 let head = &trimmed[..trimmed.len() - digits.len()];
-                if !head.ends_with('.') && !head.ends_with('v') {
+                if !head.ends_with('.')
+                    && !head.ends_with('v')
+                    && !head.ends_with('/')
+                {
                     if let Ok(n) = digits.parse::<usize>() {
                         out.push(n);
                     }
