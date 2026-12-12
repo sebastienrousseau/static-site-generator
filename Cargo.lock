@@ -2384,9 +2384,9 @@ checksum = "396a52ae51fc990e11a3333ec3ed6e218cfc9135595ff687e048d4643a48d1f1"
 
 [[package]]
 name = "oxml"
-version = "0.0.21"
+version = "0.0.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "74ad5361f16f2cd9d45269afc389bd1dd78d424319ea5a45d5adf7a5b61c02f5"
+checksum = "c61e49ad1fb6877933fe58c7d0dc9eef570fb644594566a875946acb7512806d"
 
 [[package]]
 name = "page_size"
@@ -3469,7 +3469,7 @@ dependencies = [
  "minijinja",
  "notify",
  "noyalib 0.0.63",
- "oxml 0.0.21",
+ "oxml 0.0.22",
  "proptest",
  "pulldown-cmark",
  "ravif",
