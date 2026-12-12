@@ -269,6 +269,12 @@ criteria = "safe-to-deploy"
 version = "0.0.13"
 notes = "Same-author crate (sebastienrousseau/xmlschema). #![forbid(unsafe_code)]; zero external dependencies; no build.rs, proc-macro, network, filesystem, process, or environment access."
 
+[[audits.oxml]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.0.13 -> 0.0.21"
+notes = "Same-author crate (sebastienrousseau/oxml). Fixes RUSTSEC-2026-0672 DTD entity handling DoS."
+
 [[audits.phf]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"

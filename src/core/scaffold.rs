@@ -311,7 +311,7 @@ fn write_template_files(root: &Path) -> Result<()> {
   <header role="banner">
     <nav aria-label="Main navigation">
       <a href="/">{{ site.name | default("Home") }}</a>
-      <a href="/about.html">About</a>
+      <a href="/about/">About</a>
     </nav>
   </header>
   <main id="main-content" role="main">
@@ -446,7 +446,7 @@ url = "/"
 
 [[links]]
 name = "About"
-url = "/about.html"
+url = "/about/"
 
 [[links]]
 name = "Blog"
@@ -942,7 +942,7 @@ mod tests {
         let nav = fs::read_to_string(root.join("data/nav.toml")).unwrap();
         assert_eq!(nav.matches("[[links]]").count(), 3);
         assert!(nav.contains(r#"url = "/""#));
-        assert!(nav.contains(r#"url = "/about.html""#));
+        assert!(nav.contains(r#"url = "/about/""#));
         assert!(nav.contains(r#"url = "/blog/""#));
     }
 

@@ -56,6 +56,10 @@ skip-tree = []
 ignore = [
     "RUSTSEC-2024-0436", # paste (unmaintained) — via rav1e (ravif AVIF encoding)
     "RUSTSEC-2025-0141", # bincode (unmaintained) — via syntect (mdx-gen)
+    # Temporary until staticdatagen publishes a release bumping oxml >= 0.0.21
+    # (both staticdatagen 0.0.32 -> oxml 0.0.13 and 0.0.36 -> oxml 0.0.20 match).
+    # Direct oxml dep in Cargo.toml is already bumped to 0.0.21.
+    "RUSTSEC-2026-0672",
     # RUSTSEC-2024-0320 (yaml-rust) was removed for v0.0.64: staticdatagen
     # 0.0.20 stopped enabling comrak's default features, which had turned
     # on syntect's yaml-load, so yaml-rust (and onig) left the graph.

@@ -34,6 +34,25 @@ pub struct HttpTransport;
 
 impl ServeTransport for HttpTransport {
     fn start(&self, addr: &str, root: &str) -> Result<(), SsgError> {
+        let broadcaster = std::sync::Arc::new(
+            crate::server_group::hmr::HmrBroadcaster::new(),
+        );
+        let ws_port = crate::server_group::livereload::DEFAULT_PORT;
+        match crate::server_group::livereload::start_ws_server(
+            ws_port,
+            broadcaster,
+        ) {
+            Ok(ws_addr) => {
+                println!(
+                    "[livereload] WebSocket server listening on ws://{ws_addr}"
+                );
+            }
+            Err(err) => {
+                eprintln!(
+                    "[livereload] Warning: could not bind WebSocket port {ws_port}: {err}"
+                );
+            }
+        }
         let server = Server::new(addr, root);
         let _ = server.start();
         Ok(())
