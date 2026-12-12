@@ -57,6 +57,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
         rules,
         default_rule: None,
+        logo_url: None,
     };
     cfg.agents = Some(agents.clone());
 
