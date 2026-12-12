@@ -78,10 +78,15 @@ use log::{debug, info};
 #[allow(clippy::many_single_char_names)]
 pub fn now_iso() -> String {
     use std::time::{SystemTime, UNIX_EPOCH};
-    let dur = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default();
-    let secs = dur.as_secs();
+    let secs = std::env::var("SOURCE_DATE_EPOCH")
+        .ok()
+        .and_then(|s| s.trim().parse::<u64>().ok())
+        .unwrap_or_else(|| {
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs()
+        });
     let (sec, min, hour) = (secs % 60, (secs / 60) % 60, (secs / 3600) % 24);
     let days = secs / 86400;
     let (year, month, day) = days_to_ymd(days);
@@ -3142,6 +3147,7 @@ mod tests {
     // -----------------------------------------------------------------
 
     #[test]
+    #[serial_test::serial(source_date_epoch)]
     fn now_iso_returns_valid_iso8601_format() {
         let ts = now_iso();
         assert_eq!(ts.len(), 20, "ISO timestamp should be 20 chars: {ts}");
@@ -3153,6 +3159,15 @@ mod tests {
         assert_eq!(&ts[16..17], ":");
         let year: u64 = ts[0..4].parse().unwrap();
         assert!(year >= 2020, "year should be recent: {year}");
+    }
+
+    #[test]
+    #[serial_test::serial(source_date_epoch)]
+    fn now_iso_honors_source_date_epoch() {
+        env::set_var("SOURCE_DATE_EPOCH", "1700000000");
+        let ts = now_iso();
+        env::remove_var("SOURCE_DATE_EPOCH");
+        assert_eq!(ts, "2023-11-14T22:13:20Z");
     }
 
     #[test]
