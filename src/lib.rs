@@ -3147,6 +3147,7 @@ mod tests {
     // -----------------------------------------------------------------
 
     #[test]
+    #[serial_test::serial(source_date_epoch)]
     fn now_iso_returns_valid_iso8601_format() {
         let ts = now_iso();
         assert_eq!(ts.len(), 20, "ISO timestamp should be 20 chars: {ts}");
@@ -3158,6 +3159,15 @@ mod tests {
         assert_eq!(&ts[16..17], ":");
         let year: u64 = ts[0..4].parse().unwrap();
         assert!(year >= 2020, "year should be recent: {year}");
+    }
+
+    #[test]
+    #[serial_test::serial(source_date_epoch)]
+    fn now_iso_honors_source_date_epoch() {
+        std::env::set_var("SOURCE_DATE_EPOCH", "1700000000");
+        let ts = now_iso();
+        std::env::remove_var("SOURCE_DATE_EPOCH");
+        assert_eq!(ts, "2023-11-14T22:13:20Z");
     }
 
     #[test]

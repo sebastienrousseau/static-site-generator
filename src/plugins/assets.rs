@@ -206,15 +206,16 @@ fn rewrite_html_references(
     site_dir: &Path,
     manifest: &HashMap<String, AssetInfo>,
 ) -> Result<(), SsgError> {
+    use rayon::prelude::*;
     let html_files = collect_html_files(site_dir)?;
-    for html_path in &html_files {
+    html_files.par_iter().try_for_each(|html_path| {
         let html = fs::read_to_string(html_path).with_path(html_path)?;
         let rewritten = rewrite_asset_refs(&html, manifest)?;
         if rewritten != html {
             fs::write(html_path, rewritten).with_path(html_path)?;
         }
-    }
-    Ok(())
+        Ok(())
+    })
 }
 
 #[derive(Debug, Clone)]
