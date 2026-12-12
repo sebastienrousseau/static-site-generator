@@ -3164,9 +3164,9 @@ mod tests {
     #[test]
     #[serial_test::serial(source_date_epoch)]
     fn now_iso_honors_source_date_epoch() {
-        std::env::set_var("SOURCE_DATE_EPOCH", "1700000000");
+        env::set_var("SOURCE_DATE_EPOCH", "1700000000");
         let ts = now_iso();
-        std::env::remove_var("SOURCE_DATE_EPOCH");
+        env::remove_var("SOURCE_DATE_EPOCH");
         assert_eq!(ts, "2023-11-14T22:13:20Z");
     }
 
