@@ -821,6 +821,10 @@ impl PluginManager {
         // surfaced — before this function returns.
         io_pool.flush()?;
 
+        // Flush per-page CSP edge headers once after all HTML pages have
+        // been processed (P1.2 / WP-G2.4), eliminating O(N^2) rewrites.
+        crate::plugins_group::postprocess::edge_headers::flush_for_site(ctx)?;
+
         let count = transformed.load(std::sync::atomic::Ordering::Relaxed);
         if count > 0 {
             log::info!(
