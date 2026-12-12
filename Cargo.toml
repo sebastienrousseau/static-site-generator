@@ -220,7 +220,7 @@ lol_html = "3.0.0"
 # allowed in deny.toml for tiny-keccak / const-random). Pulls only the
 # default macOS fsevent backend on Darwin, inotify on Linux,
 # ReadDirectoryChangesW on Windows — no tokio, no async runtime.
-notify = "8"
+notify = "9"
 
 # adr: ADR-0004 — sync `tungstenite` for HMR fan-out (supersession planned
 # in v0.0.48 #571). See docs/adr/0004-sync-tungstenite-for-hmr.md.
