@@ -258,13 +258,22 @@ fn wrap_tables_for_reflow(html: &str) -> String {
         return html.to_string();
     }
 
+    let multiple = html.matches("<table").count() > 1;
+    let mut table_index = 0usize;
+
     rewrite_html(
         html,
         vec![element!("table", move |el| {
+            table_index += 1;
+            let label = if multiple {
+                format!("Table {table_index}, scrollable horizontally")
+            } else {
+                "Table, scrollable horizontally".to_string()
+            };
             el.before(
                 &format!(
                     "<div class=\"table-wrap {already}\" role=\"region\" \
-                     aria-label=\"Table, scrollable horizontally\" tabindex=\"0\">"
+                     aria-label=\"{label}\" tabindex=\"0\">"
                 ),
                 ContentType::Html,
             );
@@ -866,6 +875,24 @@ mod tests {
     fn table_wrapping_is_idempotent() {
         let once = wrap_tables_for_reflow("<table><tr><td>x</td></tr></table>");
         assert_eq!(wrap_tables_for_reflow(&once), once);
+    }
+
+    /// Regression for F74 (Plan v10): pages with two or more tables must
+    /// get distinct landmark labels so axe-core does not flag duplicates.
+    #[test]
+    fn multiple_tables_get_unique_region_labels() {
+        let out = wrap_tables_for_reflow(
+            "<table><tr><td>a</td></tr></table>\
+             <table><tr><td>b</td></tr></table>",
+        );
+        assert!(
+            out.contains(r#"aria-label="Table 1, scrollable horizontally""#),
+            "{out}"
+        );
+        assert!(
+            out.contains(r#"aria-label="Table 2, scrollable horizontally""#),
+            "{out}"
+        );
     }
 
     /// Regression for #618: Markdown column-alignment syntax rendered
