@@ -42,7 +42,7 @@ Average
 
 Solid: score today. *Hatched*: the gap this plan closes. Carried over from the plan of 2026-12-07, mapped onto these categories; not re-scored. Scored by Claude on 2026-11-29 (C9 lowered on 2026-12-02); not re-scored by the maintainer.
 
-[1. Status](#status) [2. Decisions](#decisions) [3. Snapshot](#snapshot) [4. Commercial Lens](#lens) [5. Scored Audit](#audit) [6. Findings](#findings) [7. The Plan](#plan) [8. Risks](#risks) [9. Not to Build](#notbuild) [10. Definition of Done](#done) [11. Method](#method) [12. Family](#family) [13. Sources](#sources) [14. History](#history)
+1. Status 2. Decisions 3. Snapshot 4. Commercial Lens 5. Scored Audit 6. Findings 7. The Plan 8. Risks 9. Not to Build 10. Definition of Done 11. Method 12. Family 13. Sources 14. History
 
 ## 1. Status
 
@@ -624,7 +624,7 @@ The orchestration modules (`postbuild.py`, 1,030 lines; `finalize_seo.py`, 78) g
 - **Files:** `src/core/pipeline.rs`, `src/plugins/plugin.rs`, `src/cmd/` (CLI flag), `ssg.schema.json`, `docs/guide/cli.md`.
 - **Interface:** new CLI flag and environment variable.
 
-```
+```text
 ssg build --timings
 SSG_TIMINGS_JSON=target/timings.json ssg build
 ```
@@ -890,7 +890,7 @@ SSG_TIMINGS_JSON=target/timings.json ssg build
 - **Files:** `src/plugins/csp.rs`, `src/core/config.rs`, `ssg.schema.json`, `docs/guide/configuration.md`.
 - **Interface:** a `[security.csp]` table.
 
-```
+```text
 [security.csp]
 default-src = ["'self'"]
 script-src = ["'self'", "{hashes}"]
@@ -990,7 +990,7 @@ headers = true
 - **Change:** `[highlight] mode = "classes"` emits CSS classes instead of inline styles, with a bundled theme at 7:1 in both colour schemes; a link's `title` is dropped when it equals the link text; stylesheet links go only into `<head>`, with no duplicate attributes; `page.url` and `is_active(url)` reach templates, so themes can set `aria-current="page"`; the a11y audit fails on any inline colour pair below the configured ratio.
 - **Files:** the highlight plugin, html-generator, `crates/ssg-a11y/`, staticweaver.
 - **Interface:** `[highlight] mode = "classes"`; `[a11y] contrast = "AAA"`.
-- **Test first:** a page with a code block, a `[t](u "t")` link and a nav. Expected: no inline colour below 7:1, no `title` equal to its link text, exactly one `aria-current` in each nav, and 0 errors from pa11y WCAG2AAA and axe-core. It fails today.
+- **Test first:** a page with a code block, a `[t](`u "t"`)` link and a nav. Expected: no inline colour below 7:1, no `title` equal to its link text, exactly one `aria-current` in each nav, and 0 errors from pa11y WCAG2AAA and axe-core. It fails today.
 - **Done when:** sebastienrousseau.com deletes the colour fix at `build.sh:389-426` and the `html_passes` stylesheet hoist.
 - **Gate:** the test in `ci.yml`; P1.16 (WP-N20).
 - **Breaking:** highlight markup moves from inline styles to classes, so themes need the stylesheet. Record it under CHANGELOG "Behaviour change".
@@ -1056,7 +1056,7 @@ headers = true
 - **Files:** `crates/ssg-core/src/page.rs` (new), `src/core/pipeline.rs`, `src/plugins/plugin.rs`, every `after_compile` plugin.
 - **Interface:** the record and the trait method.
 
-```
+```text
 pub struct Page {
     pub source: PathBuf,
     pub front_matter: FrontMatter,
@@ -1258,7 +1258,7 @@ pub trait Plugin {
 - **Files:** new `src/plugins/syndication.rs`, `src/cmd/check.rs`, `ssg.schema.json`, `docs/guide/seo.md`.
 - **Interface:** a `[syndication.<platform>]` table.
 
-```
+```text
 [syndication.medium]
 title_suffix = " | Banking On Quantum"
 max_tags = 5
@@ -1279,7 +1279,7 @@ feed = "syndication/medium.xml"
 - **Files:** `src/plugins/seo/jsonld/`, `ssg.schema.json`, `docs/guide/seo.md`.
 - **Interface:** a `[schema.<layout>]` table.
 
-```
+```text
 [schema.post]
 type = "BlogPosting"
 author = "#person"
@@ -1406,7 +1406,7 @@ faq_from_details = true
 - **Files:** staticdatagen, `src/core/`.
 - **Interface:** a `[[collections]]` table.
 
-```
+```text
 [[collections]]
 data = "_data/proof/case-studies/*.yml"
 layout = "case-study"
@@ -1440,7 +1440,7 @@ path = "case-studies/{slug}/"
 - **Files:** ssg-themes `scripts/package-themes.sh`; ssg `src/cmd/theme.rs` (new subcommand).
 - **Interface:** a new subcommand.
 
-```
+```text
 ssg theme install quill
 ```
 
