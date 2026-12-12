@@ -844,6 +844,10 @@ fn copy_template_assets(
             let _ = std::fs::create_dir_all(&site_assets);
             copy_static_template_assets(&assets_dir, &site_assets)?;
         }
+        let static_dir = parent.join("static");
+        if static_dir.is_dir() {
+            copy_static_template_assets(&static_dir, site_dir)?;
+        }
     }
     Ok(())
 }
@@ -2278,5 +2282,30 @@ mod tests {
         );
         res.expect("unwalkable site dir must be non-fatal");
         assert!(was_locked, "sabotage dir must have survived the build");
+    }
+
+    #[test]
+    fn copy_template_assets_copies_static_dir_to_site_root() {
+        let tmp = tempfile::tempdir().expect("tempdir");
+        let tpl = tmp.path().join("templates");
+        let static_css = tmp.path().join("static").join("css");
+        let site = tmp.path().join("public");
+        std::fs::create_dir_all(&tpl).expect("create templates");
+        std::fs::create_dir_all(&static_css).expect("create static/css");
+        std::fs::create_dir_all(&site).expect("create public");
+        std::fs::write(static_css.join("style.css"), "body { color: #000; }")
+            .expect("write style.css");
+
+        copy_template_assets(&tpl, &site).expect("copy_template_assets");
+
+        let out = site.join("css").join("style.css");
+        assert!(
+            out.is_file(),
+            "static/css/style.css must be copied to public/css/style.css"
+        );
+        assert_eq!(
+            std::fs::read_to_string(out).expect("read copied css"),
+            "body { color: #000; }"
+        );
     }
 }

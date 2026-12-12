@@ -19,8 +19,11 @@
 
 use crate::error::{PathErrorExt, SsgError};
 use crate::plugin::{Plugin, PluginContext};
+use crate::server_group::hmr::HmrBroadcaster;
 use std::fs;
+use std::net::{SocketAddr, TcpListener};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
 
 /// Default WebSocket port for the live-reload server.
 pub const DEFAULT_PORT: u16 = 35729;
@@ -302,6 +305,49 @@ fn livereload_script(port: u16) -> String {
 </script>
 "
     )
+}
+
+/// Starts a lightweight WebSocket server on `127.0.0.1:{port}` that
+/// accepts browser live-reload clients and registers each socket with
+/// `broadcaster`.
+///
+/// Returns the bound [`SocketAddr`] (useful when passing `port = 0` in
+/// tests). The accept loop runs on a detached background thread.
+///
+/// # Errors
+///
+/// Returns an [`SsgError::Io`] if binding the TCP listener fails.
+pub fn start_ws_server(
+    port: u16,
+    broadcaster: Arc<HmrBroadcaster>,
+) -> Result<SocketAddr, SsgError> {
+    let bind_addr = format!("127.0.0.1:{port}");
+    let listener = TcpListener::bind(&bind_addr)
+        .map_err(|e| SsgError::io(e, Path::new(&bind_addr)))?;
+    let local_addr = listener
+        .local_addr()
+        .map_err(|e| SsgError::io(e, Path::new(&bind_addr)))?;
+
+    let _ = std::thread::Builder::new()
+        .name("ssg-livereload-ws".to_string())
+        .spawn(move || {
+            for stream in listener.incoming().flatten() {
+                if let Ok(ws) = tungstenite::accept(stream) {
+                    let ws = Arc::new(Mutex::new(ws));
+                    let sink_ws = Arc::clone(&ws);
+                    broadcaster.subscribe(Box::new(move |payload| {
+                        let Ok(mut guard) = sink_ws.lock() else {
+                            return Err(());
+                        };
+                        guard
+                            .send(tungstenite::Message::Text(payload.into()))
+                            .map_err(|_| ())
+                    }));
+                }
+            }
+        });
+
+    Ok(local_addr)
 }
 
 /// Returns a WebSocket message for CSS-only reload.
@@ -754,5 +800,32 @@ mod tests {
         let _ =
             fs::set_permissions(&unreadable, fs::Permissions::from_mode(0o755));
         assert!(res.is_err());
+    }
+
+    #[test]
+    fn start_ws_server_accepts_connection_and_broadcasts() {
+        let broadcaster = Arc::new(HmrBroadcaster::new());
+        let addr = start_ws_server(0, Arc::clone(&broadcaster))
+            .expect("bind ephemeral ws port");
+        let url = format!("ws://{addr}");
+        let (mut client, _resp) =
+            tungstenite::connect(&url).expect("connect ws client");
+
+        // Give the accept thread a moment to subscribe the sink.
+        for _ in 0..50 {
+            if broadcaster.subscriber_count() == 1 {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert_eq!(broadcaster.subscriber_count(), 1);
+
+        let delivered = broadcaster
+            .broadcast(&crate::server_group::hmr::HmrMessage::reload());
+        assert_eq!(delivered, 1);
+
+        let msg = client.read().expect("read reload frame");
+        assert!(msg.is_text());
+        assert!(msg.to_text().expect("text").contains("reload"));
     }
 }
