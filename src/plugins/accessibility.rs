@@ -430,4 +430,23 @@ mod fault_tests {
             .expect_err("second serialisation must fail");
         assert!(err.to_string().contains("wcag-compliance.json"));
     }
+
+    #[test]
+    #[serial_test::serial(ssg_report_dir_env)]
+    fn after_compile_writes_reports_to_ssg_report_dir_when_set() {
+        let site = tempdir().unwrap();
+        let reports = tempdir().unwrap();
+        let report_sub = reports.path().join("out");
+        std::env::set_var("SSG_REPORT_DIR", &report_sub);
+
+        let res = AccessibilityPlugin.after_compile(&ctx_for(site.path()));
+
+        std::env::remove_var("SSG_REPORT_DIR");
+        res.expect("after_compile");
+
+        assert!(report_sub.join("accessibility-report.json").is_file());
+        assert!(report_sub.join("wcag-compliance.json").is_file());
+        assert!(!site.path().join("accessibility-report.json").exists());
+        assert!(!site.path().join("wcag-compliance.json").exists());
+    }
 }

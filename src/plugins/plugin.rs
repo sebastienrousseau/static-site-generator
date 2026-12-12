@@ -1734,4 +1734,39 @@ mod tests {
             "<p>x</p>"
         );
     }
+
+    #[test]
+    #[serial_test::serial(ssg_timings_env)]
+    fn run_after_compile_writes_timings_json_when_env_set() {
+        #[derive(Debug)]
+        struct Rec;
+        impl Plugin for Rec {
+            fn name(&self) -> &'static str {
+                "rec"
+            }
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let out = dir.path().join("timings").join("report.json");
+        std::env::set_var("SSG_TIMINGS", "1");
+        std::env::set_var("SSG_TIMINGS_JSON", &out);
+
+        let mut pm = PluginManager::new();
+        pm.register(Rec);
+        let ctx =
+            PluginContext::new(dir.path(), dir.path(), dir.path(), dir.path());
+        let res = pm.run_after_compile(&ctx);
+
+        std::env::remove_var("SSG_TIMINGS");
+        std::env::remove_var("SSG_TIMINGS_JSON");
+        res.expect("run_after_compile");
+
+        let body = fs::read_to_string(&out).expect("timings json");
+        let parsed: serde_json::Value =
+            serde_json::from_str(&body).expect("valid json");
+        let arr = parsed["plugins"].as_array().expect("plugins array");
+        assert_eq!(arr.len(), 1);
+        assert_eq!(arr[0]["plugin"], "rec");
+        assert_eq!(arr[0]["phase"], "after_compile");
+        assert!(arr[0]["wall_ms"].as_f64().is_some_and(|v| v >= 0.0));
+    }
 }

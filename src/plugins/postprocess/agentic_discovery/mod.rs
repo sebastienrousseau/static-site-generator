@@ -596,4 +596,33 @@ mod tests {
         let err = AgenticDiscoveryPlugin.after_compile(&ctx).unwrap_err();
         assert!(format!("{err}").contains(".well-known"));
     }
+
+    #[test]
+    fn ai_plugin_uses_configured_logo_url_and_mcp_uses_configured_version() {
+        let mut agents = AgentsConfig {
+            ai_plugin: true,
+            logo_url: Some("https://cdn.example/logo.svg".to_string()),
+            ..AgentsConfig::default()
+        };
+        agents.mcp.enabled = true;
+        agents.mcp.version = Some("2.1.0".to_string());
+
+        let mut cfg = crate::cmd::SsgConfig::builder()
+            .site_name("Test".to_string())
+            .base_url("https://example.com".to_string())
+            .build()
+            .unwrap();
+        cfg.agents = Some(agents.clone());
+
+        let manifest = build_manifest(&cfg);
+        assert_eq!(manifest["logo_url"], "https://cdn.example/logo.svg");
+
+        let reg = build_registry(&cfg, &agents, &[]);
+        assert_eq!(reg["serverInfo"]["version"], "2.1.0");
+
+        let mut default_agents = AgentsConfig::default();
+        default_agents.mcp.enabled = true;
+        let default_reg = build_registry(&cfg, &default_agents, &[]);
+        assert_eq!(default_reg["serverInfo"]["version"], "0.0.0");
+    }
 }
