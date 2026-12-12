@@ -104,28 +104,39 @@ impl AuditPlugin {
                 i += 1;
                 continue;
             }
+            // Skip HTML comments (`<!-- ... -->`) so apostrophes or `<` inside
+            // comment text cannot swallow subsequent tags and misalign SRI checks.
+            if html[i..].starts_with("<!--") {
+                i = html[i + 4..]
+                    .find("-->")
+                    .map_or(bytes.len(), |end| i + 4 + end + 3);
+                continue;
+            }
             let start = i;
-            i += 1;
-            let mut quote: Option<u8> = None;
-            while i < bytes.len() {
-                let c = bytes[i];
-                match quote {
-                    Some(q) if c == q => quote = None,
-                    Some(_) => {}
-                    None if c == b'"' || c == b'\'' => quote = Some(c),
-                    None if c == b'>' => break,
-                    None => {}
+            let (next, name) =
+                crate::plugins_group::plugins::scan_tag(html, start);
+            if let Some(tag) = html.get(start..next) {
+                tags.push(tag);
+                let is_self_closing = tag.ends_with("/>");
+                if let Some(el) = name.as_deref() {
+                    let is_raw =
+                        crate::plugins_group::plugins::RAW_TEXT_ELEMENTS
+                            .contains(&el)
+                            || el == "title";
+                    if is_raw && !is_self_closing {
+                        if let Some(rel) =
+                            crate::plugins_group::plugins::find_closing_tag(
+                                &bytes[next..],
+                                el,
+                            )
+                        {
+                            i = next + rel;
+                            continue;
+                        }
+                    }
                 }
-                i += 1;
             }
-            if i < bytes.len() {
-                // `start..=i` spans `<` through `>`; slice on char
-                // boundaries so non-ASCII attribute values are safe.
-                if let Some(tag) = html.get(start..=i) {
-                    tags.push(tag);
-                }
-                i += 1;
-            }
+            i = next.max(start + 1);
         }
         tags
     }
@@ -914,5 +925,78 @@ mod tests {
         // `pass_rate` is a computed f64; compare within epsilon rather
         // than with `==`, which is what clippy::float_cmp guards.
         assert!((report.pass_rate - 100.0).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn sri_correct_hashes_after_comment_apostrophe_raise_no_issue() {
+        let temp = TempDir::new().unwrap();
+        let sdir = temp.path();
+        let css = b"body { color: #000; }";
+        let js = b"console.log('ok');";
+        fs::write(sdir.join("style.css"), css).unwrap();
+        fs::write(sdir.join("app.js"), js).unwrap();
+        let css_sri = AuditPlugin::compute_sri(css);
+        let js_sri = AuditPlugin::compute_sri(js);
+        let html = format!(
+            "<!DOCTYPE html><html lang='en'><head>\
+             <!-- PRISM's shared shell -->\
+             <link rel=\"stylesheet\" href=\"/style.css\" integrity=\"{css_sri}\">\
+             <script src=\"/app.js\" integrity=\"{js_sri}\"></script>\
+             </head><body><h1>Hi</h1></body></html>"
+        );
+        fs::write(sdir.join("index.html"), html).unwrap();
+
+        let report = AuditPlugin::audit_directory(sdir);
+        let issues = sri_issues(&report);
+        assert!(
+            issues.is_empty(),
+            "unexpected SRI issues after comment apostrophe: {issues:?}"
+        );
+    }
+
+    #[test]
+    fn sri_wrong_hash_after_comment_apostrophe_is_caught() {
+        let temp = TempDir::new().unwrap();
+        let sdir = temp.path();
+        let js1 = b"console.log(1);";
+        let js2 = b"console.log(2);";
+        fs::write(sdir.join("a.js"), js1).unwrap();
+        fs::write(sdir.join("b.js"), js2).unwrap();
+        let sri1 = AuditPlugin::compute_sri(js1);
+        let html = format!(
+            "<!DOCTYPE html><html lang='en'><head>\
+             <!-- PRISM's shared shell -->\
+             <script src=\"/a.js\" integrity=\"{sri1}\"></script>\
+             <script src=\"/b.js\" integrity=\"sha384-WRONGHASH\"></script>\
+             </head><body><h1>Hi</h1></body></html>"
+        );
+        fs::write(sdir.join("index.html"), html).unwrap();
+
+        let report = AuditPlugin::audit_directory(sdir);
+        let issues = sri_issues(&report);
+        assert!(
+            issues.iter().any(|i| i.contains("/b.js")),
+            "expected SRI mismatch for /b.js, got: {issues:?}"
+        );
+    }
+
+    #[test]
+    fn sri_wrong_hash_after_inline_script_quote_and_lt_is_caught() {
+        let temp = TempDir::new().unwrap();
+        let sdir = temp.path();
+        let js = b"console.log('x');";
+        fs::write(sdir.join("bad.js"), js).unwrap();
+        let html = "<!DOCTYPE html><html lang='en'><head>\
+             <script>if (a < b) { const s = \"it's\"; }</script>\
+             <script src=\"/bad.js\" integrity=\"sha384-WRONGHASH\"></script>\
+             </head><body><h1>Hi</h1></body></html>";
+        fs::write(sdir.join("index.html"), html).unwrap();
+
+        let report = AuditPlugin::audit_directory(sdir);
+        let issues = sri_issues(&report);
+        assert!(
+            issues.iter().any(|i| i.contains("/bad.js")),
+            "expected SRI mismatch for /bad.js, got: {issues:?}"
+        );
     }
 }
