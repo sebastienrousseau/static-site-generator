@@ -432,7 +432,7 @@ mod fault_tests {
     }
 
     #[test]
-    #[serial_test::serial(ssg_report_dir_env)]
+    #[serial_test::serial(accessibility_failpoint, ssg_report_dir_env)]
     fn after_compile_writes_reports_to_ssg_report_dir_when_set() {
         let site = tempdir().unwrap();
         let reports = tempdir().unwrap();
