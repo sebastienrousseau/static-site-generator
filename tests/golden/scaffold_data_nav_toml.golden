@@ -4,7 +4,7 @@ url = "/"
 
 [[links]]
 name = "About"
-url = "/about.html"
+url = "/about/"
 
 [[links]]
 name = "Blog"
