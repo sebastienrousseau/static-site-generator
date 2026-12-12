@@ -51,8 +51,14 @@ pub(super) fn render(
     }
     out.push('\n');
 
+    let has_per_page_csp = !page_csp.is_empty();
     out.push_str("/*\n");
     for (key, value) in headers {
+        if has_per_page_csp
+            && key.eq_ignore_ascii_case("Content-Security-Policy")
+        {
+            continue;
+        }
         out.push_str(&format!("  {key}: {value}\n"));
     }
 
@@ -180,6 +186,14 @@ mod tests {
         assert!(i_about < i_blog, "groups must render in sorted order");
         assert!(body
             .contains("/blog/post/\n  Content-Security-Policy: script-src 'self' 'sha256-abc'"));
+        let wildcard_block = body
+            .split("\n/about/\n")
+            .next()
+            .expect("wildcard section before per-page groups");
+        assert!(
+            !wildcard_block.contains("Content-Security-Policy:"),
+            "/* must omit Content-Security-Policy when per-page policies are emitted:\n{wildcard_block}"
+        );
     }
 
     #[test]

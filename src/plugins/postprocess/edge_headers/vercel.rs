@@ -46,8 +46,13 @@ pub(super) fn render(
     headers: &[(String, String)],
     page_csp: &BTreeMap<String, String>,
 ) -> Result<String, serde_json::Error> {
+    let has_per_page_csp = !page_csp.is_empty();
     let headers_arr: Vec<Value> = headers
         .iter()
+        .filter(|(k, _)| {
+            !(has_per_page_csp
+                && k.eq_ignore_ascii_case("Content-Security-Policy"))
+        })
         .map(|(k, v)| json!({ "key": k, "value": v }))
         .collect();
 
@@ -198,6 +203,15 @@ mod tests {
         let body = render(&merged_headers(&BTreeMap::new()), &pages).unwrap();
         let parsed: Value = serde_json::from_str(&body).unwrap();
         let groups = parsed["headers"].as_array().unwrap();
+        let global_headers = groups[0]["headers"].as_array().unwrap();
+        assert!(
+            !global_headers.iter().any(|h| {
+                h.get("key").and_then(|k| k.as_str()).is_some_and(|s| {
+                    s.eq_ignore_ascii_case("Content-Security-Policy")
+                })
+            }),
+            "/(.*) must omit Content-Security-Policy when per-page policies are emitted"
+        );
         assert_eq!(groups.len(), 2);
         assert_eq!(groups[0]["source"].as_str(), Some("/(.*)"));
         assert_eq!(groups[1]["source"].as_str(), Some("/blog/post/"));
