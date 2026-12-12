@@ -2228,9 +2228,9 @@ dependencies = [
 
 [[package]]
 name = "noyalib"
-version = "0.0.63"
+version = "0.0.65"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f132f5ea38d74a519b65995b2f7dc7714a8b34df53952eb744107af7c1645a87"
+checksum = "eed30659ad0dfec75af515cee2927caf08038ba330d5a39ca89de64e57453a39"
 dependencies = [
  "hashbrown 0.17.1",
  "indexmap",
@@ -3468,7 +3468,7 @@ dependencies = [
  "mdx-gen",
  "minijinja",
  "notify",
- "noyalib 0.0.63",
+ "noyalib 0.0.65",
  "oxml 0.0.21",
  "proptest",
  "pulldown-cmark",
@@ -3512,7 +3512,7 @@ name = "ssg-core"
 version = "0.0.77"
 dependencies = [
  "log",
- "noyalib 0.0.63",
+ "noyalib 0.0.65",
  "pulldown-cmark",
  "serde",
  "serde_json",
