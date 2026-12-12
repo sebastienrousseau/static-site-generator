@@ -333,7 +333,7 @@ impl Plugin for EdgeHeadersPlugin {
 ///
 /// Avoids rewriting `_headers`, `wrangler-headers.toml`, and
 /// `vercel-headers.json` on every single HTML file during parallel builds.
-pub(crate) fn flush_for_site(ctx: &PluginContext) -> Result<(), SsgError> {
+pub fn flush_for_site(ctx: &PluginContext) -> Result<(), SsgError> {
     let Some(cfg) = ctx.config.as_ref() else {
         return Ok(());
     };
