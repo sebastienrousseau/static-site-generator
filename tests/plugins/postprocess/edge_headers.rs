@@ -55,6 +55,7 @@ fn jsonld_page_gets_per_path_csp_with_exact_sha256() {
     let page = site.join("blog/2026-07-01-post/index.html");
     let out = plugin.transform_html(&html, &page, &ctx).unwrap();
     assert_eq!(out, html, "edge-headers transform must not rewrite HTML");
+    ssg::postprocess::edge_headers::flush_for_site(&ctx).unwrap();
 
     let expected = SriAlgorithm::Sha256.integrity(jsonld.as_bytes());
 
@@ -96,6 +97,7 @@ fn per_page_policy_is_hash_strict_without_unsafe_inline() {
     let _ = plugin
         .transform_html(html, &site.join("index.html"), &ctx)
         .unwrap();
+    ssg::postprocess::edge_headers::flush_for_site(&ctx).unwrap();
 
     for artefact in ["_headers", ".ssg/edge/vercel-headers.json"] {
         let body = fs::read_to_string(site.join(artefact)).unwrap();
@@ -137,6 +139,7 @@ fn csp_extraction_runs_first_so_only_jsonld_hash_remains() {
         "inline script should be externalized by csp"
     );
     let _ = edge.transform_html(&after_csp, &page, &ctx).unwrap();
+    ssg::postprocess::edge_headers::flush_for_site(&ctx).unwrap();
 
     let jsonld_hash = SriAlgorithm::Sha256.integrity(jsonld.as_bytes());
     let js_hash = SriAlgorithm::Sha256.integrity(inline_js.as_bytes());
@@ -201,6 +204,7 @@ fn per_page_entries_are_sorted_for_determinism() {
             .transform_html(&html(r#"{"a":1}"#), &site.join(rel), &ctx)
             .unwrap();
     }
+    ssg::postprocess::edge_headers::flush_for_site(&ctx).unwrap();
 
     let headers = fs::read_to_string(site.join("_headers")).unwrap();
     let ia = headers.find("/alpha/").unwrap();

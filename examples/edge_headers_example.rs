@@ -105,6 +105,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let plugin = EdgeHeadersPlugin::new();
     plugin.after_compile(&ctx)?;
     let _unchanged = plugin.transform_html(page_html, &page_path, &ctx)?;
+    ssg::postprocess::edge_headers::flush_for_site(&ctx)?;
 
     let edge_dir = site_dir.join(".ssg").join("edge");
     let outputs = [
