@@ -179,14 +179,15 @@ fn collect_minifiable_files(
 /// `pre` and `textarea` render whitespace literally; `script` and `style`
 /// hold source in another language, where a run of spaces can sit inside a
 /// string literal. Collapsing any of them changes what the page does.
-const RAW_TEXT_ELEMENTS: [&str; 4] = ["pre", "textarea", "script", "style"];
+pub(crate) const RAW_TEXT_ELEMENTS: [&str; 4] =
+    ["pre", "textarea", "script", "style"];
 
 /// Scans one tag starting at `start` (which must index a `<`).
 ///
 /// Returns the byte index just past the closing `>` and the lowercased
 /// element name for an opening tag. Attribute values are scanned with quote
 /// tracking, so a `>` inside one does not end the tag early.
-fn scan_tag(html: &str, start: usize) -> (usize, Option<String>) {
+pub(crate) fn scan_tag(html: &str, start: usize) -> (usize, Option<String>) {
     let bytes = html.as_bytes();
     let mut i = start + 1;
     let closing = bytes.get(i) == Some(&b'/');
@@ -227,7 +228,7 @@ fn scan_tag(html: &str, start: usize) -> (usize, Option<String>) {
 }
 
 /// Byte offset of `</name` in `hay`, case-insensitively, without allocating.
-fn find_closing_tag(hay: &[u8], name: &str) -> Option<usize> {
+pub(crate) fn find_closing_tag(hay: &[u8], name: &str) -> Option<usize> {
     let n = name.as_bytes();
     let mut i = 0;
     while i + 2 + n.len() <= hay.len() {

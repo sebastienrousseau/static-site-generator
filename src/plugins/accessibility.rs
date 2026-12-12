@@ -85,8 +85,19 @@ impl Plugin for AccessibilityPlugin {
             }
         }
 
+        let report_dir = std::env::var_os("SSG_REPORT_DIR")
+            .filter(|v| !v.is_empty())
+            .map_or_else(
+                || ctx.site_dir.clone(),
+                |v| {
+                    let dir = std::path::PathBuf::from(v);
+                    let _ = fs::create_dir_all(&dir);
+                    dir
+                },
+            );
+
         // Write the per-page issue report.
-        let report_path = ctx.site_dir.join("accessibility-report.json");
+        let report_path = report_dir.join("accessibility-report.json");
         let json = to_pretty_json(&report, &report_path)?;
         fs::write(&report_path, json).with_path(&report_path)?;
 
@@ -95,7 +106,7 @@ impl Plugin for AccessibilityPlugin {
             html_files.len(),
             &failed_criteria,
         );
-        let matrix_path = ctx.site_dir.join("wcag-compliance.json");
+        let matrix_path = report_dir.join("wcag-compliance.json");
         let json_compliance = to_pretty_json(&compliance, &matrix_path)?;
         fs::write(&matrix_path, json_compliance).with_path(&matrix_path)?;
 
@@ -418,5 +429,24 @@ mod fault_tests {
             .after_compile(&ctx_for(dir.path()))
             .expect_err("second serialisation must fail");
         assert!(err.to_string().contains("wcag-compliance.json"));
+    }
+
+    #[test]
+    #[serial_test::serial(accessibility_failpoint, ssg_report_dir_env)]
+    fn after_compile_writes_reports_to_ssg_report_dir_when_set() {
+        let site = tempdir().unwrap();
+        let reports = tempdir().unwrap();
+        let report_sub = reports.path().join("out");
+        std::env::set_var("SSG_REPORT_DIR", &report_sub);
+
+        let res = AccessibilityPlugin.after_compile(&ctx_for(site.path()));
+
+        std::env::remove_var("SSG_REPORT_DIR");
+        res.expect("after_compile");
+
+        assert!(report_sub.join("accessibility-report.json").is_file());
+        assert!(report_sub.join("wcag-compliance.json").is_file());
+        assert!(!site.path().join("accessibility-report.json").exists());
+        assert!(!site.path().join("wcag-compliance.json").exists());
     }
 }

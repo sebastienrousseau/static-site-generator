@@ -53,10 +53,12 @@ jobs:
       fail-fast: false
       matrix:
         target:
+          - fuzz_a11y
           - fuzz_frontmatter
           - fuzz_markdown
           - fuzz_shortcodes
           - fuzz_html_rewrite
+          - fuzz_strip_html
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

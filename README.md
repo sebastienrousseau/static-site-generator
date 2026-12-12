@@ -237,11 +237,10 @@ graph TD
 | Pages | Time | Memory |
 |-------|------|--------|
 | 100 | < 5s (CI-gated) | < 100 MB |
-| 1,000 | < 10s | < 200 MB |
-| 10,000 | Bounded-memory batches | 512 MB budget |
 | 100,000+ | Bounded-memory batches | Configurable via `--max-memory` |
 
-Reproduce: `cargo bench --bench bench -- scalability`.
+Reproduce: `cargo bench --bench bench -- scalability`. Larger corpus figures
+are tracked in [`BENCHMARKS.md`](BENCHMARKS.md) once measured by the nightly job.
 
 ---
 

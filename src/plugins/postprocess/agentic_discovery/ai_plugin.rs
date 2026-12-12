@@ -131,11 +131,21 @@ pub fn build_manifest(cfg: &SsgConfig) -> Value {
         format!("{base_url}/openapi.yaml")
     };
 
-    let logo_url = if base_url.is_empty() {
-        "/favicon.ico".to_string()
-    } else {
-        format!("{base_url}/favicon.ico")
-    };
+    let logo_url = cfg
+        .agents
+        .as_ref()
+        .and_then(|a| a.logo_url.as_deref())
+        .filter(|s| !s.is_empty())
+        .map_or_else(
+            || {
+                if base_url.is_empty() {
+                    "/favicon.ico".to_string()
+                } else {
+                    format!("{base_url}/favicon.ico")
+                }
+            },
+            str::to_string,
+        );
 
     let legal_url = if base_url.is_empty() {
         "/legal".to_string()
