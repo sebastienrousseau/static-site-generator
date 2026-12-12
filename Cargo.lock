@@ -1227,17 +1227,17 @@ dependencies = [
 
 [[package]]
 name = "frontmatter-gen"
-version = "0.0.12"
+version = "0.0.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e9218b3d9cd20730eb38dc3b9c532c860b9f3c6cc10879c1a8b89364f53e2dc8"
+checksum = "0efab4616883744577a690aa0f9265db61f592beca1bb9db6687dd1e0ec95a45"
 dependencies = [
  "anyhow",
+ "euxis-commons 0.0.9",
  "log",
- "noyalib 0.0.56",
+ "noyalib 0.0.64",
  "serde",
  "serde_json",
  "thiserror",
- "time",
  "tokio",
  "toml",
  "uuid",
@@ -2198,21 +2198,6 @@ dependencies = [
 
 [[package]]
 name = "noyalib"
-version = "0.0.56"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "17cb8fe21481880d02e866e6678da0ce313735b659edf3dfd4beb7fdaca06e77"
-dependencies = [
- "hashbrown 0.17.1",
- "indexmap",
- "libm",
- "memchr",
- "rustc-hash",
- "serde_core",
- "smallvec",
-]
-
-[[package]]
-name = "noyalib"
 version = "0.0.58"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3fad8f1a552070f6ba5f60f25e880f7b6daeda8fe138f589345141d31a21a3bb"
@@ -2240,6 +2225,20 @@ dependencies = [
  "ryu",
  "serde_core",
  "serde_ignored",
+ "smallvec",
+]
+
+[[package]]
+name = "noyalib"
+version = "0.0.64"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3cf2ffa70c599216d9382e0d5c6be46e487ca311ad32d330b7e331246eea0ae"
+dependencies = [
+ "hashbrown 0.17.1",
+ "indexmap",
+ "memchr",
+ "rustc-hash",
+ "serde_core",
  "smallvec",
 ]
 
@@ -2307,15 +2306,6 @@ checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
 dependencies = [
  "autocfg",
  "libm",
-]
-
-[[package]]
-name = "num_threads"
-version = "0.1.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5c7398b9c8b70908f6371f47ed36737907c87c52af34c268fed0bf0ceb92ead9"
-dependencies = [
- "libc",
 ]
 
 [[package]]
@@ -3829,9 +3819,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cdb87b95ec50ddfa440816d227a17b2ccbdda963a316a727fda0fc4334f7d134"
 dependencies = [
  "deranged",
- "libc",
  "num-conv",
- "num_threads",
  "powerfmt",
  "serde_core",
  "time-core",
