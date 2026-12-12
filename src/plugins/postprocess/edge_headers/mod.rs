@@ -323,10 +323,37 @@ impl Plugin for EdgeHeadersPlugin {
             .unwrap_or_else(PoisonError::into_inner);
         let pages = registry.entry(ctx.site_dir.clone()).or_default();
         let _ = pages.insert(url, policy);
-        emit_targets(ctx, edge, pages)?;
 
         Ok(html.to_string())
     }
+}
+
+/// Emits edge-header files once per build after all fused HTML transforms
+/// have recorded their per-page CSP entries (P1.2 / WP-G2.4).
+///
+/// Avoids rewriting `_headers`, `wrangler-headers.toml`, and
+/// `vercel-headers.json` on every single HTML file during parallel builds.
+pub(crate) fn flush_for_site(ctx: &PluginContext) -> Result<(), SsgError> {
+    let Some(cfg) = ctx.config.as_ref() else {
+        return Ok(());
+    };
+    let edge = &cfg.edge_headers;
+    if !edge.is_enabled() || !ctx.site_dir.exists() {
+        return Ok(());
+    }
+    let pages = {
+        let registry = PAGE_CSP_REGISTRY
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        let Some(entries) = registry.get(&ctx.site_dir) else {
+            return Ok(());
+        };
+        if entries.is_empty() {
+            return Ok(());
+        }
+        entries.clone()
+    };
+    emit_targets(ctx, edge, &pages)
 }
 
 /// Renders and writes every configured platform target.
@@ -766,6 +793,7 @@ mod tests {
         let page = site.join("blog/post/index.html");
         let out = plugin.transform_html(&html, &page, &ctx).unwrap();
         assert_eq!(out, html, "transform must be a pass-through");
+        flush_for_site(&ctx).unwrap();
 
         let expected_hash =
             crate::cmd::SriAlgorithm::Sha256.integrity(jsonld.as_bytes());
@@ -862,6 +890,7 @@ mod tests {
         let _ = plugin
             .transform_html(html, &site.join("old/index.html"), &ctx)
             .unwrap();
+        flush_for_site(&ctx).unwrap();
         assert!(fs::read_to_string(site.join("_headers"))
             .unwrap()
             .contains("/old/"));
@@ -897,6 +926,7 @@ mod tests {
         let _ = plugin
             .transform_html(html_a, &site.join("alpha/index.html"), &ctx)
             .unwrap();
+        flush_for_site(&ctx).unwrap();
 
         let body = fs::read_to_string(site.join("_headers")).unwrap();
         let i_alpha = body.find("/alpha/").unwrap();
@@ -999,9 +1029,10 @@ mod tests {
         // Inline script gives the page a hash-strict CSP so the
         // transform reaches emit_targets.
         let html = "<html><head><script>var x = 1;</script></head><body></body></html>";
-        let err = EdgeHeadersPlugin
+        let _ = EdgeHeadersPlugin
             .transform_html(html, &site.join("index.html"), &ctx)
-            .unwrap_err();
+            .unwrap();
+        let err = flush_for_site(&ctx).unwrap_err();
         assert!(format!("{err}").contains("_headers"));
     }
 

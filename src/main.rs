@@ -32,7 +32,20 @@
 /// - Returns `0` on success, including for a bare `ssg` that only
 ///   printed help.
 /// - Returns a non-zero status code if an error occurs.
+fn install_panic_hook() {
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        default_hook(info);
+        eprintln!(
+            "ssg v{} encountered an unexpected internal error.\n\
+             Please report this at https://github.com/sebastienrousseau/static-site-generator/issues/new",
+            env!("CARGO_PKG_VERSION")
+        );
+    }));
+}
+
 fn main() {
+    install_panic_hook();
     match ssg::run() {
         // The completion line is emitted by `dispatch_invocation`, which
         // knows whether the invocation actually produced a site. Printing
