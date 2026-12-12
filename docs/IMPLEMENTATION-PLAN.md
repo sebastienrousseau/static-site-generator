@@ -995,7 +995,7 @@ headers = true
 - **Change:** `[highlight] mode = "classes"` emits CSS classes instead of inline styles, with a bundled theme at 7:1 in both colour schemes; a link's `title` is dropped when it equals the link text; stylesheet links go only into `<head>`, with no duplicate attributes; `page.url` and `is_active(url)` reach templates, so themes can set `aria-current="page"`; the a11y audit fails on any inline colour pair below the configured ratio.
 - **Files:** the highlight plugin, html-generator, `crates/ssg-a11y/`, staticweaver.
 - **Interface:** `[highlight] mode = "classes"`; `[a11y] contrast = "AAA"`.
-- **Test first:** a page with a code block, a `[t](`u "t"`)` link and a nav. Expected: no inline colour below 7:1, no `title` equal to its link text, exactly one `aria-current` in each nav, and 0 errors from pa11y WCAG2AAA and axe-core. It fails today.
+- **Test first:** a page with a code block, a link with identical title and text (e.g. text `t`, URL `u`, title `t`) and a nav. Expected: no inline colour below 7:1, no `title` equal to its link text, exactly one `aria-current` in each nav, and 0 errors from pa11y WCAG2AAA and axe-core. It fails today.
 - **Done when:** sebastienrousseau.com deletes the colour fix at `build.sh:389-426` and the `html_passes` stylesheet hoist.
 - **Gate:** the test in `ci.yml`; P1.16 (WP-N20).
 - **Breaking:** highlight markup moves from inline styles to classes, so themes need the stylesheet. Record it under CHANGELOG "Behaviour change".
