@@ -78,10 +78,15 @@ use log::{debug, info};
 #[allow(clippy::many_single_char_names)]
 pub fn now_iso() -> String {
     use std::time::{SystemTime, UNIX_EPOCH};
-    let dur = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default();
-    let secs = dur.as_secs();
+    let secs = std::env::var("SOURCE_DATE_EPOCH")
+        .ok()
+        .and_then(|s| s.trim().parse::<u64>().ok())
+        .unwrap_or_else(|| {
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs()
+        });
     let (sec, min, hour) = (secs % 60, (secs / 60) % 60, (secs / 3600) % 24);
     let days = secs / 86400;
     let (year, month, day) = days_to_ymd(days);
