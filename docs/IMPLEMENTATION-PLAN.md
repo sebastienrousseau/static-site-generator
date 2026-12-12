@@ -6,11 +6,11 @@ Compile-time security and accessibility are ssg's own ground, but raw output sti
 
 This plan carries over plan 8 of 2026-12-07, which audited `sebastienrousseau/static-site-generator` at `d80b173` (release v0.0.77) with its satellite crates, the theme gallery and the ssg website, and then folded in output defects found building bankingonquantum.com, sebastienrousseau.com, draftlib.com, pain001.com and oxmllib.com. Its twelve categories averaged 6.75; mapped onto the five engineering categories they average 6.4 and the repository standard 7.1, carried over and not re-scored. The gap to 10 is measured performance (the published figures date from v0.0.58), output that passes Search Console, Bing, Ahrefs, WAVE and Lighthouse without post-processing, and family releases that keep up with merged work.
 
-**Status** Draft · **As of** 2026-12-07 · **Baseline** v0.0.77 at `d80b173` · **Owner** Sebastien Rousseau · **Next review** 2027-01-08 · **Plan version** 9
+**Status** Draft · **As of** 2026-12-12 · **Baseline** v0.0.77 at `d80b173` · **Owner** Sebastien Rousseau · **Next review** 2027-01-08 · **Plan version** 10
 
 **6.4** engineering average, mapped from the 12-category 6.75 of 2026-12-02; not re-scored
 
-**73** findings, F1 to F73; F46 to F73 from building real sites on ssg 0.0.77
+**74** findings, F1 to F74; F46 to F74 from building real sites on ssg 0.0.77
 
 **42,892** crates.io downloads of ssg, 2026-11-29
 
@@ -45,6 +45,10 @@ Solid: score today. *Hatched*: the gap this plan closes. Carried over from the p
 1. Status 2. Decisions 3. Snapshot 4. Commercial Lens 5. Scored Audit 6. Findings 7. The Plan 8. Risks 9. Not to Build 10. Definition of Done 11. Method 12. Family 13. Sources 14. History
 
 ## 1. Status
+
+### Status on 2026-12-12
+
+kyberlib.com (kyberlib.github.io, ssg 0.0.77) turned up F74 while its layouts were brought into the Enclave theme. axe-core still reports one problem on its For banks, Security and Benchmarks pages: every Markdown table is wrapped in a scrollable region with the same label, "Table, scrollable horizontally", so a page with two or more tables has several landmarks that cannot be told apart. The label is written by ssg's HTML fix-up pass, not by the theme or the site, so the fix belongs in ssg. The site carries no workaround. Plan 10 added finding F74 and assigned it to P1.14 (WP-N14).
 
 ### Status on 2026-12-07
 
@@ -408,6 +412,7 @@ Carried over from the plan of 2026-12-07 with their evidence and provenance as r
 | F71 | Low | Security and Supply Chain (C11) | ssg's `_headers` sets a `Content-Security-Policy` on `/*` and a second one on each page path. Hosts apply every rule that matches, so every page gets two CSP headers, and browsers enforce both. The `/*` policy has `script-src 'self'` with no hashes, so the hashes in the per-page policy never allow anything: an inline script that ssg hashed would still be blocked. Today nothing breaks, because the only inline scripts are JSON-LD, which browsers do not execute. Mozilla Observatory and header linters report the duplicate | draftlib.com on Cloudflare Workers, 2026-12-05: `curl -sI` on `/` and `/about/` returns two `content-security-policy` lines each. `docs/_headers` from ssg 0.0.77 has 26 CSP lines: one under `/*`, the rest under `/`, `/404/`, `/about/` and the other page paths, each with a `sha256` for the page's JSON-LD | Verified | P0.2 (WP-N24), then P1.7 (WP-G1.5) |
 | F72 | Medium | Verification and Reliability (C6) | The Quality Gate's SRI check (pillar "4. SRI Hashes Sync") misreads a page that has an apostrophe in an HTML comment: `opening_tags` treats `<!--` as a tag and tracks quotes, so the apostrophe opens a "quote" that runs to the next `'` on the page; everything up to the next `>` becomes one tag, and `tag_attr` pairs the first `integrity` with the first `src`, from different elements; correct hashes are reported as mismatches, and a wrong hash inside the span goes unreported; inline `<script>` and `<style>` contents are scanned the same way. The HTML minifier is not affected | pain001.com on ssg 0.0.77, 2026-12-05: 260 false mismatches and a gate of 9/10 from one comment (pain001.github.io `741893be`). Two unit tests fail on `main` `56081ea8`: correct hashes reported as "SRI mismatch for /app.js", and no report for a wrong hash on `/second.js` | Verified | P0.3 (WP-N25) |
 | F73 | Low | Architecture and Features (C9) | A site cannot serve its icons from a CDN: `ai-plugin.json`'s `logo_url` is always `<base_url>/favicon.ico`, with no setting to change it; a `favicon.ico` in the template directory is always copied to the output root; `mcp.json`'s `serverInfo.version` is ssg's version, not the site's or the server's. A site whose layouts link a CDN favicon therefore still publishes its own copy, and its manifest points at that copy | `src/plugins/postprocess/agentic_discovery/ai_plugin.rs:134-138`, `copy_template_assets` in `src/core/pipeline.rs:837` at ssg 0.0.77; oxmllib.com build output, 2026-12-07 | Verified | P0.4 (WP-N12) |
+| F74 | Low | Architecture and Features (C9) | Every table in the output is wrapped in `<div class="table-wrap" role="region" aria-label="Table, scrollable horizontally" tabindex="0">`. A page with two or more tables therefore has several region landmarks with the same accessible name, and axe-core reports `landmark-unique` on each. Screen-reader users get a landmark list of identical entries, because the label never uses the table's caption or the heading before it. A theme cannot fix it, because the wrapper is added after the layouts render | kyberlib.com built with ssg 0.0.77, 2026-12-12: axe-core through `@axe-core/playwright` reports `landmark-unique` on `/for-banks/` (2 tables), `/security/` (2) and `/benchmarks/` (4). The label is written at `src/plugins/postprocess/html_fix.rs:267` on `main` at `6c023ab9`; no kyberlib.com layout or content contains it | Verified | P1.14 (WP-N14) |
 
 ## 7. The Plan
 
@@ -455,7 +460,7 @@ M1 ships first because its items are small, reversible, and produce the numbers 
 | P1.11 Canonical URLs in every output (WP-N8) | Kept | Next | One public-URL function used by every writer; no dev origin in builds | bankingonquantum.com deletes its URL and host repairs |
 | P1.12 SEO checks in the build (WP-N9) | Kept | Next | Per-page SEO lint with suffix-aware title budget (F67) | bankingonquantum.com builds with `fail = true` and deletes its H1 suffix strip |
 | P1.13 Raw HTML in Markdown passes through (WP-N11) | Kept | Open (F54, Read) | Pass CommonMark HTML blocks through, still sanitised | bankingonquantum.com deletes `unwrap_code_blocks` |
-| P1.14 Accessibility of generated markup (WP-N14) | Kept | Next | Class-based highlighting at 7:1, no redundant titles, `aria-current`, contrast audit | sebastienrousseau.com deletes its colour fix and stylesheet hoist |
+| P1.14 Accessibility of generated markup (WP-N14) | Kept | Next | Class-based highlighting at 7:1, no redundant titles, `aria-current`, contrast audit; table scroll wrappers named from the table's `<caption>` or the nearest preceding heading, falling back to "Table n", so no two landmarks on a page share a name (F74) | sebastienrousseau.com deletes its colour fix and stylesheet hoist |
 | P1.15 Root files, static passthrough and IndexNow (WP-N16) | Kept | Next | `[static] dirs`, rendered `robots.txt`, bare-host `CNAME`, no placeholders, IndexNow key file | The site deletes its root-file writers; Bing's IndexNow recommendation clears |
 | P1.16 Audit-tool parity suite and `ssg check` (WP-N20) | Kept | Next | `examples/reference` plus Lighthouse CI, pa11y, axe-core, validators and `ssg check --site` | The job is green and required, and agrees with Ahrefs' next crawl |
 | P1.17 Structured data from front matter (WP-N22) | Kept | Next | Canonical URL, real dates, types from front matter, FAQPage, canonical breadcrumbs | bankingonquantum.com deletes its JSON-LD and date code and `check_seo` passes |
@@ -1749,6 +1754,7 @@ Sources as recorded by the previous plan; not re-checked on 2026-12-09.
 - Verified draftlib.com on Cloudflare Workers (added 2026-12-05, plan 6): `docs/_headers` from ssg 0.0.77 on draftlib.github.io and `curl -sI` on the live `/` and `/about/`. Source of F71.
 - Verified pain001.com in the theme gallery (added 2026-12-05, plan 7): pain001.github.io `741893be` on `feat/v0.0.94`, built with ssg 0.0.77, and two unit tests run on ssg `main` at `56081ea8` in a throwaway worktree. Source of F72.
 - Verified oxmllib.com on ssg 0.0.77 (added 2026-12-07, plan 8): its build output, `ssg.toml` and Makefile (oxmllib.github.io PR #8, `f82d008`), with `ai_plugin.rs:134-138` and `copy_template_assets` read in ssg 0.0.77. Source of F73.
+- Verified kyberlib.com on ssg 0.0.77 (added 2026-12-12, plan 10): axe-core run with `@axe-core/playwright` on a local build of kyberlib.github.io, and `src/plugins/postprocess/html_fix.rs` read on ssg `main` at `6c023ab9`. Source of F74.
 - Claimed competitor figures from talos.tools, dasroot.net and southwellmedia.com (2026), as published; not re-checked.
 
 ## 14. Plan History
@@ -1764,3 +1770,4 @@ Sources as recorded by the previous plan; not re-checked on 2026-12-09.
 | 7 | 2026-12-05 | From porting pain001.com to a gallery theme on ssg 0.0.77: F72 added (the Quality Gate's SRI check pairs the wrong attributes after an apostrophe in an HTML comment, reproduced in both directions on `main` `56081ea8`); WP-N25 added to ssg 0.0.78 and to this week's list; C6's evidence names F72, the score unchanged |
 | 8 | 2026-12-07 | From oxmllib.com on ssg 0.0.77: F73 added (no way to serve icons from a CDN; `mcp.json` names ssg's version); F73's fixes folded into WP-N12; two oxmllib.com rows in the workaround table. The previous plan's history table stopped at 7; this row is taken from its status update of 2026-12-07 |
 | 9 | 2026-12-09 | Reformatted to the static-site-generator - Plan standard; content and scores carried over, not re-verified. Milestones M1 to M7 regrouped as P0, P1 and P2 with WP IDs kept in brackets; twelve categories mapped onto the five engineering categories and the eight repository-standard categories |
+| 10 | 2026-12-12 | From kyberlib.com on ssg 0.0.77: F74 added (every table's scroll wrapper carries the same accessible name, so pages with several tables fail axe-core's `landmark-unique`); its fix folded into P1.14 (WP-N14); scores unchanged |
