@@ -16,6 +16,10 @@ updates:
     labels: ["dependencies", "rust"]
     commit-message:
       prefix: "chore(deps)"
+    ignore:
+      # notify 9.x requires rustc 1.91 (ADR-0010 pins MSRV to 1.89.0).
+      - dependency-name: "notify"
+        versions: [">= 9.0.0"]
   - package-ecosystem: cargo
     directory: "/crates/ssg-core"
     schedule:
