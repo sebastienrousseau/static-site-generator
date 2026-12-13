@@ -117,6 +117,12 @@ notes = "Same-author crate, reviewed from the exact published crates.io source. 
 [[audits.html-generator]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
+version = "0.0.16"
+notes = "Same-author crate (sebastienrousseau/html-generator). Bumps mdx-gen to 0.0.8, comrak to 1.4, ammonia to 4.2.5, scraper to 0.29; #![forbid(unsafe_code)] preserved, no build.rs."
+
+[[audits.html-generator]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
 delta = "0.0.11 -> 0.0.12"
 notes = "Delta 0.0.11 -> 0.0.12: noyalib =0.0.37 -> =0.0.56 (RUSTSEC-2026-0333), mdx-gen 0.0.5 -> 0.0.6 and comrak 0.54 -> 0.55 (GHSA-xg9p-p4jc-c46g), rust-version 1.88; 10 source lines of lint fixes. Crate keeps forbid(unsafe_code); no new unsafe, no build script."
 
@@ -194,6 +200,12 @@ notes = "Same-author crate, reviewed from the exact published crates.io source (
 [[audits.mdx-gen]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
+version = "0.0.7"
+notes = "Same-author crate (sebastienrousseau/mdx-gen). #![forbid(unsafe_code)]; build.rs is version_check gate only."
+
+[[audits.mdx-gen]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
 delta = "0.0.5 -> 0.0.6"
 notes = "Delta 0.0.5 -> 0.0.6 (18 files, +134/-23): comrak 0.52 -> 0.55 for GHSA-xg9p-p4jc-c46g; examples gated on syntax_highlighting; tests. Crate keeps forbid(unsafe_code); no new unsafe, no build script, no new dependency."
 
@@ -202,6 +214,12 @@ who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.0.6 -> 0.0.7"
 notes = "Same-author crate (sebastienrousseau/mdx-gen). Delta 0.0.6 -> 0.0.7: comrak 0.55 -> 0.56, serde_json 1.0.154, MSRV 1.89.0; forbid(unsafe_code) preserved, no build.rs."
+
+[[audits.mdx-gen]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.0.7 -> 0.0.8"
+notes = "Same-author crate (sebastienrousseau/mdx-gen). Bumps comrak to 1.4 and ammonia to 4.2.5; #![forbid(unsafe_code)] preserved, build.rs version_check gate unchanged."
 
 [[audits.memchr-n]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
@@ -232,6 +250,12 @@ who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.0.7 -> 0.0.8"
 notes = "Delta 0.0.7 -> 0.0.8 (59 files, +2619/-3096): rewrite to feature-gated formats over a no_std + alloc core; noyalib =0.0.56 (RUSTSEC-2026-0333) with ParseLimits on every path; output changes per docs/MIGRATION.md. Crate keeps forbid(unsafe_code); no new unsafe, no build script."
+
+[[audits.model2vec-rs]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+version = "0.6.1"
+notes = "Reviewed published crates.io source (13 .rs files, 5,642 lines). Zero unsafe blocks, no build.rs, no process spawning or env credential access; remote downloads stay gated off under ssg-search's local-only feature."
 
 [[audits.model2vec-rs]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
@@ -278,8 +302,20 @@ notes = "Same-author crate (sebastienrousseau/xmlschema). #![forbid(unsafe_code)
 [[audits.oxml]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
+version = "0.0.20"
+notes = "Same-author crate (sebastienrousseau/xmlschema). #![forbid(unsafe_code)]; no build.rs, proc-macro, network, filesystem, process, or environment access."
+
+[[audits.oxml]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
 delta = "0.0.13 -> 0.0.21"
 notes = "Same-author crate (sebastienrousseau/oxml). Fixes RUSTSEC-2026-0672 DTD entity handling DoS."
+
+[[audits.oxml]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.0.21 -> 0.0.22"
+notes = "Same-author crate (sebastienrousseau/xmlschema). #![forbid(unsafe_code)] preserved; no build.rs, network, process, or environment access."
 
 [[audits.phf]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
@@ -298,6 +334,12 @@ who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.13.1 -> 0.14.0"
 notes = "No unsafe, no I/O. CHD generator refactored to a flat bucket buffer with deterministic tie-breaking and a usize::MAX empty-slot sentinel; lambda lowered from 5 to 3. Optional ptrhash generator (off by default) retries seeds from a fixed-seed RNG. Build-time only."
+
+[[audits.phf_macros]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+version = "0.14.0"
+notes = "Reviewed published crates.io source (src/lib.rs 582 lines, src/parse.rs 105 lines). Pure syn/quote/phf_generator token emission; zero unsafe, no build.rs, no fs/network/process/env access."
 
 [[audits.phf_shared]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
@@ -382,6 +424,12 @@ criteria = "safe-to-deploy"
 delta = "1.0.151 -> 1.0.154"
 notes = "Keeps -0 as a float, returns None for non-finite f32 conversions, reports precise positions for invalid UTF-8 in RawValue, and adds an optional foldhash hasher for no_std preserve_order maps. No unsafe, I/O, network or build script changes."
 
+[[audits.servo_arc]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.4.3 -> 0.5.0"
+notes = "Reviewed full lib.rs diff 0.4.3 -> 0.5.0: Rust 2024 edition explicit unsafe blocks inside unsafe fns and STATIC_REFCOUNT atomic store in mark_as_intentionally_leaked. No build.rs, no new dependencies."
+
 [[audits.sha2]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
@@ -446,6 +494,12 @@ who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
 delta = "0.0.6 -> 0.0.8"
 notes = "Same-author crate (sebastienrousseau/staticweaver). Delta 0.0.6 -> 0.0.8: raises rust-version to 1.89; #![forbid(unsafe_code)]; no build.rs, proc-macro, network, or process access."
+
+[[audits.staticweaver-core]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+version = "0.0.10"
+notes = "Same-author crate (sebastienrousseau/staticweaver, 14 .rs files, 5,292 lines). #![forbid(unsafe_code)]; zero unsafe blocks, no build.rs, no network or process spawning."
 
 [[audits.string_cache]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"

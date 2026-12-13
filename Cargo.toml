@@ -180,11 +180,11 @@ ssg-core = { path = "crates/ssg-core", version = "0.0.77" }
 ssg-rpc = { path = "crates/ssg-rpc", version = "0.0.77" }
 ssg-search = { path = "crates/ssg-search", version = "0.0.77" }
 thiserror = "2"
-staticdatagen = "0.0.32"
+staticdatagen = "0.0.36"
 # Token colours for highlight.css (#822). Already in the graph through
 # staticdatagen -> html-generator, which emits the class-based spans this
 # stylesheet targets; naming it here adds no crate.
-mdx-gen = "0.0.7"
+mdx-gen = "0.0.8"
 toml = "1.1.2"
 
 # Real cryptographic hashing for Subresource Integrity (issue #468 follow-up).
@@ -245,7 +245,7 @@ ravif = { version = "0.13", optional = true, default-features = false, features 
 rgb = { version = "0.8", optional = true }
 
 # Owned crate for frontmatter parsing
-frontmatter-gen = "0.0.12"
+frontmatter-gen = "0.0.18"
 
 # Pure-Rust YAML parser for data/*.{yml,yaml} files loaded into
 # template globals (issue #536). The previous implementation parsed
@@ -255,8 +255,8 @@ frontmatter-gen = "0.0.12"
 # `ssg-core`'s frontmatter parser) — zero unsafe, no C deps, and
 # deliberately carries no dependency on the unmaintained `serde_yaml`
 # lineage `serde_yaml_ng` forked from.
-noyalib = "0.0.63"
-oxml = { version = "0.0.21", default-features = false, features = ["std"] }
+noyalib = "0.0.65"
+oxml = { version = "0.0.22", default-features = false, features = ["std"] }
 
 # Optional observability stack (issue #422). Both crates are
 # `optional = true` — they enter the build only when the `otel`

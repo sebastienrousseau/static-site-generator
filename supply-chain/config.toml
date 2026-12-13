@@ -119,10 +119,6 @@ criteria = "safe-to-deploy"
 version = "0.8.9"
 criteria = "safe-to-deploy"
 
-[[exemptions.base64]]
-version = "0.23.1"
-criteria = "safe-to-deploy"
-
 [[exemptions.bincode]]
 version = "1.3.3"
 criteria = "safe-to-deploy"
@@ -403,10 +399,6 @@ criteria = "safe-to-deploy"
 version = "0.2.15"
 criteria = "safe-to-deploy"
 
-[[exemptions.html-generator]]
-version = "0.0.11"
-criteria = "safe-to-deploy"
-
 [[exemptions.html5ever]]
 version = "0.39.0"
 criteria = "safe-to-deploy"
@@ -571,10 +563,6 @@ criteria = "safe-to-deploy"
 version = "0.39.0"
 criteria = "safe-to-deploy"
 
-[[exemptions.mdx-gen]]
-version = "0.0.5"
-criteria = "safe-to-deploy"
-
 [[exemptions.memchr]]
 version = "2.8.3"
 criteria = "safe-to-deploy"
@@ -601,10 +589,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.mio]]
 version = "1.2.2"
-criteria = "safe-to-deploy"
-
-[[exemptions.model2vec-rs]]
-version = "0.2.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.monostate]]
@@ -649,10 +633,6 @@ criteria = "safe-to-deploy"
 
 [[exemptions.num-integer]]
 version = "0.1.47"
-criteria = "safe-to-deploy"
-
-[[exemptions.num_threads]]
-version = "0.1.7"
 criteria = "safe-to-deploy"
 
 [[exemptions.objc2]]
@@ -892,7 +872,7 @@ version = "1.2.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.scraper]]
-version = "0.27.0"
+version = "0.29.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.selectors]]
@@ -900,7 +880,7 @@ version = "0.37.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.selectors]]
-version = "0.38.0"
+version = "0.41.0"
 criteria = "safe-to-deploy"
 
 [[exemptions.serde]]

@@ -58,8 +58,8 @@ user-login = "kivikakk"
 user-name = "Asherah Connor"
 
 [[publisher.comrak]]
-version = "0.59.0"
-when = "2026-10-26"
+version = "1.4.0"
+when = "2026-12-09"
 user-id = 6356
 user-login = "kivikakk"
 user-name = "Asherah Connor"
@@ -98,8 +98,8 @@ user-login = "Manishearth"
 user-name = "Manish Goregaokar"
 
 [[publisher.frontmatter-gen]]
-version = "0.0.12"
-when = "2026-10-09"
+version = "0.0.18"
+when = "2026-12-01"
 user-id = 186843
 user-login = "sebastienrousseau"
 user-name = "Sebastien Rousseau"
@@ -118,6 +118,13 @@ user-id = 3618
 user-login = "dtolnay"
 user-name = "David Tolnay"
 
+[[publisher.metadata-gen]]
+version = "0.0.11"
+when = "2026-12-01"
+user-id = 186843
+user-login = "sebastienrousseau"
+user-name = "Sebastien Rousseau"
+
 [[publisher.notify]]
 version = "8.2.2"
 when = "2026-11-08"
@@ -126,18 +133,18 @@ user-login = "JohnTitor"
 user-name = "Yuki Okushi"
 
 [[publisher.noyalib]]
-version = "0.0.56"
-when = "2026-10-08"
-trusted-publisher = "github:sebastienrousseau/noyalib"
-
-[[publisher.noyalib]]
-version = "0.0.58"
-when = "2026-10-15"
-trusted-publisher = "github:sebastienrousseau/noyalib"
-
-[[publisher.noyalib]]
 version = "0.0.63"
 when = "2026-11-19"
+trusted-publisher = "github:sebastienrousseau/noyalib"
+
+[[publisher.noyalib]]
+version = "0.0.64"
+when = "2026-11-23"
+trusted-publisher = "github:sebastienrousseau/noyalib"
+
+[[publisher.noyalib]]
+version = "0.0.65"
+when = "2026-12-08"
 trusted-publisher = "github:sebastienrousseau/noyalib"
 
 [[publisher.rustix]]
@@ -155,9 +162,16 @@ user-login = "epage"
 user-name = "Ed Page"
 
 [[publisher.staticdatagen]]
-version = "0.0.32"
-when = "2026-11-07"
+version = "0.0.36"
+when = "2026-12-07"
 trusted-publisher = "github:sebastienrousseau/staticdatagen"
+
+[[publisher.staticweaver]]
+version = "0.0.10"
+when = "2026-11-07"
+user-id = 186843
+user-login = "sebastienrousseau"
+user-name = "Sebastien Rousseau"
 
 [[publisher.syn]]
 version = "2.0.119"
@@ -283,7 +297,7 @@ who = "Nick Fitzgerald <fitzgen@gmail.com>"
 criteria = "safe-to-deploy"
 user-id = 696 # Nick Fitzgerald (fitzgen)
 start = "2020-01-14"
-end = "2026-08-21"
+end = "2027-12-09"
 notes = "I am an author of this crate."
 
 [[audits.bytecodealliance.wildcard-audits.bumpalo]]
@@ -291,14 +305,14 @@ who = "Nick Fitzgerald <fitzgen@gmail.com>"
 criteria = "safe-to-deploy"
 user-id = 696 # Nick Fitzgerald (fitzgen)
 start = "2019-03-16"
-end = "2026-08-21"
+end = "2027-12-09"
 
 [[audits.bytecodealliance.wildcard-audits.wasip2]]
 who = "Alex Crichton <alex@alexcrichton.com>"
 criteria = "safe-to-deploy"
 user-id = 1 # Alex Crichton (alexcrichton)
 start = "2025-08-10"
-end = "2026-08-21"
+end = "2027-12-09"
 notes = """
 This is a Bytecode Alliance authored crate.
 """
@@ -308,7 +322,7 @@ who = "Alex Crichton <alex@alexcrichton.com>"
 criteria = "safe-to-deploy"
 trusted-publisher = "github:bytecodealliance/wit-bindgen"
 start = "2025-08-13"
-end = "2027-01-08"
+end = "2027-12-09"
 notes = "The Bytecode Alliance is the author of this crate"
 
 [[audits.bytecodealliance.audits.adler2]]
@@ -331,6 +345,12 @@ who = "Pat Hickey <phickey@fastly.com>"
 criteria = "safe-to-deploy"
 version = "0.1.6"
 notes = "Contains no unsafe code, no IO, no build.rs."
+
+[[audits.bytecodealliance.audits.base64]]
+who = "Alex Crichton <alex@alexcrichton.com>"
+criteria = "safe-to-deploy"
+delta = "0.22.1 -> 0.23.1"
+notes = "Simd acceleration added, dependency updates, API updates, but nothing awry."
 
 [[audits.bytecodealliance.audits.cfg-if]]
 who = "Alex Crichton <alex@alexcrichton.com>"
