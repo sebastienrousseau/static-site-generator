@@ -90,6 +90,12 @@ criteria = "safe-to-deploy"
 version = "0.0.6"
 notes = "Same-author crate, reviewed from the exact published crates.io source. #![forbid(unsafe_code)]; build.rs is a version_check rustc-version gate only; no network, no process spawning, no proc-macro. std::env reads are documented config knobs (MAX_FRONTMATTER_SIZE, MAX_NESTING_DEPTH, VALIDATE_STRUCTURE) with parse-or-default fallback. Filesystem removal (ssg.rs remove_dir_all) is limited to the caller-supplied output_dir."
 
+[[audits.getrandom]]
+who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+delta = "0.4.3 -> 0.4.4"
+notes = "Full diff review of published crates.io 0.4.3 -> 0.4.4 tarballs: build.rs unchanged; no proc-macro, network, process spawning, fs writes, or env reads. Switches macOS from getentropy to CCRandomGenerateBytes (matching existing iOS backend), tightens WASI p1 error range to 1..=MAX_ERROR_CODE, fixes esp_fill_random extern return type and libc::c_int::MAX in Linux futex wake, routes nuttx/redox to libc::getrandom and qnx to /dev/urandom, and centralizes Error constants."
+
 [[audits.html-escape]]
 who = "Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>"
 criteria = "safe-to-deploy"
