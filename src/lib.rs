@@ -704,16 +704,19 @@ const fn generates_site(invocation: &CliInvocation) -> bool {
 ///
 /// The legacy form with `--new NAME` scaffolds a project and returns
 /// before building (see [`run_legacy`]), so it has no site to announce.
+fn scaffold_target(matches: &clap::ArgMatches) -> Option<&String> {
+    if let Some(("new", m)) = matches.subcommand() {
+        return m.try_get_one::<String>("name").ok().flatten();
+    }
+    matches.try_get_one::<String>("new").ok().flatten()
+}
+
 fn announces_site(
     invocation: &CliInvocation,
     matches: &clap::ArgMatches,
 ) -> bool {
     let scaffolds = matches!(invocation, CliInvocation::Legacy)
-        && matches
-            .try_get_one::<String>("new")
-            .ok()
-            .flatten()
-            .is_some();
+        && scaffold_target(matches).is_some();
     generates_site(invocation) && !scaffolds
 }
 
@@ -832,7 +835,7 @@ fn run_legacy(matches: &clap::ArgMatches) -> Result<(), SsgError> {
     // current directory — failing with "I/O error at 'content'" on a
     // machine where no project existed yet. A flag that parses and does
     // nothing is worse than an unknown one, which at least errors.
-    if let Some(name) = matches.get_one::<String>("new") {
+    if let Some(name) = scaffold_target(matches) {
         return scaffold::scaffold_project_at(name, Path::new(".")).map_err(
             |e| SsgError::Validation {
                 field: "new".to_string(),
@@ -3992,6 +3995,19 @@ mod tests {
             Cli::parse_and_dispatch(["ssg", "--new", "mysite"]).unwrap();
         assert_same_variant(&inv, &CliInvocation::Legacy);
         assert!(!announces_site(&inv, &matches), "--new builds no site");
+
+        let (inv, matches) =
+            Cli::parse_and_dispatch(["ssg", "new", "mysite"]).unwrap();
+        assert_same_variant(&inv, &CliInvocation::Legacy);
+        assert!(!announces_site(&inv, &matches), "ssg new builds no site");
+
+        let tmp = tempdir().unwrap();
+        let target = tmp.path().join("scaffolded-via-subcmd");
+        let (inv_scaf, m_scaf) =
+            Cli::parse_and_dispatch(["ssg", "new", target.to_str().unwrap()])
+                .unwrap();
+        dispatch_invocation(inv_scaf, &m_scaf).unwrap();
+        assert!(target.join("config.toml").is_file());
 
         let (inv, matches) =
             Cli::parse_and_dispatch(["ssg", "-c", "content", "-o", "public"])
