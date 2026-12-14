@@ -22,7 +22,7 @@ use std::path::PathBuf;
 /// between subcommand-style invocations (`ssg dev`, `ssg build …`) and
 /// the legacy flag-only form (`ssg -s public`).
 pub const SUBCOMMANDS: &[&str] = &[
-    "build", "dev", "check", "deploy", "audit", "plugins", "help",
+    "new", "build", "dev", "check", "deploy", "audit", "plugins", "help",
 ];
 
 /// Deployment targets accepted by `ssg deploy --target …`.
@@ -381,11 +381,29 @@ impl Cli {
             .subcommand_required(false)
             .arg_required_else_help(false)
             .after_help(
-                "Development:\n  dev      Start the dev server with watch + HMR\n\n\
+                "Project:\n  new      Scaffold a new project directory (alias: init)\n\n\
+                 Development:\n  dev      Start the dev server with watch + HMR\n\n\
                  Build:\n  build    Produce a static site under public/\n\n\
                  Validate:\n  check    Run validators (no output written)\n\n\
                  Deploy:\n  deploy   Build then ship to a pluggable target\n\n\
                  Run `ssg <SUBCOMMAND> --help` for subcommand-specific options."
+            )
+            .subcommand(
+                Command::new("new")
+                    .alias("init")
+                    .about("Scaffold a new project directory")
+                    .long_about(
+                        "Creates a ready-to-build SSG project directory with starter \
+                         configuration, content, and templates. Replaces the legacy \
+                         `ssg -n <NAME>` / `ssg --new <NAME>` flag (issue #867)."
+                    )
+                    .arg(
+                        Arg::new("name")
+                            .help("Directory name for the new project")
+                            .value_name("NAME")
+                            .required(true)
+                            .value_parser(clap::value_parser!(String)),
+                    ),
             )
             .subcommand(
                 Command::new("build")
@@ -566,6 +584,7 @@ impl Cli {
         let uses_subcommand =
             args.get(1).and_then(|a| a.to_str()).is_some_and(|s| {
                 SUBCOMMANDS.contains(&s)
+                    || s == "init"
                     || s == "--help"
                     || s == "-h"
                     || s == "--version"
@@ -575,6 +594,7 @@ impl Cli {
         if uses_subcommand {
             let matches = Self::subcommand_app().try_get_matches_from(&args)?;
             let inv = match matches.subcommand() {
+                Some(("new", _)) => CliInvocation::Legacy,
                 Some(("build", _)) => CliInvocation::Build,
                 Some(("dev", _)) => CliInvocation::Dev,
                 Some(("check", _)) => CliInvocation::Check,
@@ -628,7 +648,21 @@ impl Cli {
                 }))
         } else {
             // Legacy path, with at least one flag present.
-            eprintln!("{LEGACY_DEPRECATION_WARNING}");
+            let is_legacy_new = args.iter().skip(1).any(|a| {
+                a.to_str().is_some_and(|s| {
+                    s == "-n"
+                        || s == "--new"
+                        || s.starts_with("-n=")
+                        || s.starts_with("--new=")
+                })
+            });
+            if is_legacy_new {
+                eprintln!(
+                    "warning: legacy CLI form deprecated; use 'ssg new <NAME>' (will be removed in 1.0)"
+                );
+            } else {
+                eprintln!("{LEGACY_DEPRECATION_WARNING}");
+            }
             let matches = Self::build().try_get_matches_from(&args)?;
             Ok((CliInvocation::Legacy, matches))
         }
@@ -820,6 +854,30 @@ mod tests {
     /// deterministic, so exact string equality is just as strict.
     fn assert_invocation(inv: &CliInvocation, expected: &str) {
         assert_eq!(format!("{inv:?}"), expected);
+    }
+
+    #[test]
+    fn parse_new_and_init_subcommands() {
+        let (inv, m) =
+            Cli::parse_and_dispatch(["ssg", "new", "mysite"]).unwrap();
+        assert_invocation(&inv, "Legacy");
+        assert_eq!(
+            m.subcommand_matches("new")
+                .and_then(|s| s.get_one::<String>("name"))
+                .map(String::as_str),
+            Some("mysite")
+        );
+
+        let (inv_init, m_init) =
+            Cli::parse_and_dispatch(["ssg", "init", "mysite"]).unwrap();
+        assert_invocation(&inv_init, "Legacy");
+        assert_eq!(
+            m_init
+                .subcommand_matches("new")
+                .and_then(|s| s.get_one::<String>("name"))
+                .map(String::as_str),
+            Some("mysite")
+        );
     }
 
     #[test]

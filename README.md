@@ -289,6 +289,7 @@ are tracked in [`BENCHMARKS.md`](BENCHMARKS.md) once measured by the nightly job
 Usage: ssg [COMMAND]
 
 Commands:
+  new      Scaffold a new project directory
   build    Produce a static site under the configured output directory
   dev      Start the dev server with file watching and HMR
   check    Run all build-time validators without writing output
