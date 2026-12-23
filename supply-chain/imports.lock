@@ -112,8 +112,8 @@ user-login = "sebastienrousseau"
 user-name = "Sebastien Rousseau"
 
 [[publisher.inventory]]
-version = "0.3.25"
-when = "2026-10-07"
+version = "0.3.27"
+when = "2026-12-17"
 user-id = 3618
 user-login = "dtolnay"
 user-name = "David Tolnay"
