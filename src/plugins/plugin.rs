@@ -415,7 +415,7 @@ impl PluginContext {
 ///    minor release with `#[deprecated]` and a migration note in the
 ///    CHANGELOG.
 ///
-/// See [API stability audit](../../docs/architecture/api-stability-audit.md)
+/// See [API stability audit](https://github.com/sebastienrousseau/static-site-generator/blob/main/docs/architecture/api-stability-audit.md)
 /// for the full Tier-A inventory.
 pub trait Plugin: fmt::Debug + Send + Sync {
     /// Returns the unique name of this plugin.

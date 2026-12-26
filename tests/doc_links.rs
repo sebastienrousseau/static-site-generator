@@ -15,7 +15,8 @@
 //! - **In:** anchored relative links (`foo.md#section`) — the file
 //!   must exist; anchor existence is not checked (would require a
 //!   full Markdown parse).
-//! - **Out:** absolute URLs (`http://`, `https://`, `//cdn...`).
+//! - **In:** URLs of this repository's own files on `main`.
+//! - **Out:** other absolute URLs (`http://`, `https://`, `//cdn...`).
 //! - **Out:** `mailto:`, `tel:`, `data:` URIs.
 //! - **Out:** in-page anchors (`#section` with no path).
 //!
@@ -34,6 +35,14 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+
+/// The README is also the crate's rustdoc front page, where a relative
+/// link would resolve against the docs host and answer 404, so it links
+/// to repository files by URL. They are checked like relative links.
+const REPO_FILE: &str =
+    "https://github.com/sebastienrousseau/static-site-generator/blob/main/";
+const REPO_DIR: &str =
+    "https://github.com/sebastienrousseau/static-site-generator/tree/main/";
 
 fn workspace() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -187,15 +196,18 @@ fn every_markdown_link_in_docs_resolves() {
         let Ok(text) = fs::read_to_string(source) else {
             continue;
         };
-        for (line_no, raw) in extract_links(&text) {
+        for (line_no, raw) in
+            extract_links(&text.replace(REPO_FILE, "/").replace(REPO_DIR, "/"))
+        {
             let (path_part, _anchor) = split_anchor(&raw);
             if path_part.is_empty() {
                 continue; // pure anchor
             }
-            let absolute = resolve(source, path_part);
-            // `source` is already absolute (collected via walk()), so
-            // `resolve()` returns an absolute path. No further join.
-            let _ = ws; // retained for the workspace-root reference
+            // `/x` is the repository root, as `REPO_FILE` links are.
+            let absolute = path_part.strip_prefix('/').map_or_else(
+                || resolve(source, path_part),
+                |rooted| ws.join(rooted),
+            );
             if !absolute.exists() {
                 broken.push((
                     source.strip_prefix(ws).unwrap_or(source).to_path_buf(),
@@ -275,4 +287,15 @@ fn resolve_collapses_parent_segments() {
     let source = Path::new("docs/guide/wcag-compliance.md");
     let resolved = resolve(source, "../../README.md");
     assert_eq!(resolved.to_string_lossy(), "README.md");
+}
+
+#[test]
+fn readme_has_no_relative_links() {
+    let text = fs::read_to_string(workspace().join("README.md")).unwrap();
+    let relative = extract_links(&text);
+    assert!(
+        relative.is_empty(),
+        "README.md is the rustdoc front page, where these answer 404; \
+         link to {REPO_FILE}... instead: {relative:?}"
+    );
 }

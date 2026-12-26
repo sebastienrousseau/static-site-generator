@@ -32,8 +32,11 @@
 //!
 //! # Documentation pointer
 //!
-//! On first use within a build, [`log_first_use_pointer`] emits an
-//! info-level log pointing at the canonical docs URL.
+//! On first use within a build,
+//! [`log_first_use_pointer`](fn.log_first_use_pointer.html) emits an
+//! info-level log pointing at the canonical docs URL. (A plain path, not
+//! an intra-doc link: rustdoc resolves that one to the renamed re-export
+//! in the parent module, under a file name it never writes.)
 //!
 //! # Schema.org base mapping
 //!

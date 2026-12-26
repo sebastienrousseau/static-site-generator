@@ -8,7 +8,7 @@ this workspace, on Cloudflare Workers static assets (no Worker script).
 | File | Purpose |
 | :--- | :--- |
 | `wrangler.jsonc` | `ssg-docs-preview` on workers.dev; `--env production` is `ssg-docs` on `docs.static-site-generator.com/*` |
-| `_redirects` | `/` to `/ssg/` with a 301, in place of a meta-refresh page |
+| `_redirects` | `/` and `/index.html` to `/ssg/index.html` with a 301, in place of a meta-refresh page |
 | `_headers` | Content Security Policy and the other security headers; long caching for `static.files/` |
 | `404.html` | The page a missing URL answers with, status 404, `noindex` |
 
