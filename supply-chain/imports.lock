@@ -2,8 +2,8 @@
 # cargo-vet imports lock
 
 [[publisher.ammonia]]
-version = "4.2.5"
-when = "2026-11-13"
+version = "4.2.7"
+when = "2026-12-23"
 user-id = 2286
 user-login = "notriddle"
 user-name = "Michael Howell"

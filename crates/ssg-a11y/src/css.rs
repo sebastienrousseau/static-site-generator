@@ -66,24 +66,17 @@ pub(crate) fn preprocess_css(css: &str) -> String {
 /// Replaces every `/* ... */` block comment with a single space.
 pub(crate) fn strip_css_comments(css: &str) -> String {
     let mut out = String::with_capacity(css.len());
-    let bytes = css.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        if i + 1 < bytes.len() && &bytes[i..i + 2] == b"/*" {
-            // Skip until the matching `*/`.
-            i += 2;
-            while i + 1 < bytes.len() && &bytes[i..i + 2] != b"*/" {
-                i += 1;
-            }
-            i = (i + 2).min(bytes.len());
-            // Replace the comment with a single space so adjacent
-            // tokens don't accidentally merge (`/*x*/y` → ` y`).
-            out.push(' ');
-        } else {
-            out.push(bytes[i] as char);
-            i += 1;
-        }
+    let mut rest = css;
+    while let Some(open) = rest.find("/*") {
+        out.push_str(&rest[..open]);
+        // Replace the comment with a single space so adjacent
+        // tokens don't accidentally merge (`/*x*/y` → ` y`).
+        out.push(' ');
+        let body = &rest[open + 2..];
+        // An unterminated comment runs to the end of the input.
+        rest = body.find("*/").map_or("", |close| &body[close + 2..]);
     }
+    out.push_str(rest);
     out
 }
 
@@ -91,61 +84,57 @@ pub(crate) fn strip_css_comments(css: &str) -> String {
 /// `@import ...;`) from `css`, leaving only unconditional top-level rules.
 pub(crate) fn strip_at_rules(css: &str) -> String {
     let mut out = String::with_capacity(css.len());
-    let bytes = css.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'@' {
-            // Skip the at-rule preamble until either `;` (rule
-            // terminator, e.g. `@import`) or `{` (block start).
-            let mut j = i;
-            while j < bytes.len() && bytes[j] != b'{' && bytes[j] != b';' {
-                j += 1;
-            }
-            if j >= bytes.len() {
-                break;
-            }
-            if bytes[j] == b';' {
-                // Bare at-rule with no block — skip including the `;`.
-                i = j + 1;
-                continue;
-            }
-            // Brace-balanced skip of the at-rule body.
-            let mut depth = 0_i32;
-            let mut k = j;
-            while k < bytes.len() {
-                match bytes[k] {
-                    b'{' => depth += 1,
-                    b'}' => {
-                        depth -= 1;
-                        if depth == 0 {
-                            k += 1;
-                            break;
-                        }
-                    }
-                    _ => {}
-                }
-                k += 1;
-            }
-            // `@layer name { … }` is a cascade-ordering wrapper, not a
-            // condition: its rules always apply. Dropping it with the
-            // conditional at-rules hid every rule a site moved into a
-            // layer (a whole legacy stylesheet under `@layer legacy`)
-            // from the target-size and focus-appearance checks. Unwrap
-            // it instead, recursively, so nested `@media print` inside a
-            // layer is still discarded.
-            if is_layer_block(&css[i..j]) {
-                let inner_end = k.saturating_sub(1).max(j + 1);
-                out.push(' ');
-                out.push_str(&strip_at_rules(&css[j + 1..inner_end]));
-                out.push(' ');
-            }
-            i = k;
+    let mut rest = css;
+    while let Some(at) = rest.find('@') {
+        out.push_str(&rest[..at]);
+        let rule = &rest[at..];
+        // The preamble runs until either `;` (rule terminator, e.g.
+        // `@import`) or `{` (block start).
+        let Some(end) = rule.find(['{', ';']) else {
+            return out;
+        };
+        if rule.as_bytes()[end] == b';' {
+            // Bare at-rule with no block: skip including the `;`.
+            rest = &rule[end + 1..];
             continue;
         }
-        out.push(bytes[i] as char);
-        i += 1;
+        let (body, after) = split_block_body(&rule[end + 1..]);
+        // `@layer name { … }` is a cascade-ordering wrapper, not a
+        // condition: its rules always apply. Dropping it with the
+        // conditional at-rules hid every rule a site moved into a
+        // layer (a whole legacy stylesheet under `@layer legacy`)
+        // from the target-size and focus-appearance checks. Unwrap
+        // it instead, recursively, so nested `@media print` inside a
+        // layer is still discarded.
+        if is_layer_block(&rule[..end]) {
+            out.push(' ');
+            out.push_str(&strip_at_rules(body));
+            out.push(' ');
+        }
+        rest = after;
     }
+    out.push_str(rest);
     out
+}
+
+/// Splits `css`, which starts just after a `{`, into the text up to the
+/// matching `}` and the text after it. A block that never closes takes
+/// the rest of the input.
+fn split_block_body(css: &str) -> (&str, &str) {
+    let mut depth = 1_u32;
+    for (i, b) in css.bytes().enumerate() {
+        match b {
+            b'{' => depth += 1,
+            b'}' => {
+                depth -= 1;
+                if depth == 0 {
+                    return (&css[..i], &css[i + 1..]);
+                }
+            }
+            _ => {}
+        }
+    }
+    (css, "")
 }
 
 /// Whether an at-rule prelude (`@…` up to, not including, `{`) is a
@@ -249,6 +238,23 @@ mod tests {
     fn extract_all_style_blocks_ignores_unterminated_block() {
         let html = "<html><head><style>button{width:8px}";
         assert_eq!(extract_all_style_blocks(html), Vec::<String>::new());
+    }
+
+    #[test]
+    fn unterminated_layer_ending_in_a_multibyte_char_does_not_panic() {
+        // Found by fuzz_a11y (run 51884267614): the body of a block that
+        // never closes ends at the end of the input, not one byte before.
+        assert_eq!(strip_at_rules("@layer x{\u{bd}"), " \u{bd} ");
+        assert_eq!(strip_at_rules("@layer x{a{b:c}"), " a{b:c} ");
+    }
+
+    #[test]
+    fn preprocessing_keeps_non_ascii_text_intact() {
+        let css = "/* n */a::before{content:\"\u{2192} \u{e9}\"}";
+        assert_eq!(
+            preprocess_css(css),
+            " a::before{content:\"\u{2192} \u{e9}\"}"
+        );
     }
 
     #[test]

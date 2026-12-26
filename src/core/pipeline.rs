@@ -128,7 +128,7 @@ fn extract_file_from_error(msg: &str) -> Option<String> {
 /// containing module is `pub(crate)`, so this `pub` is effectively
 /// crate-local — clippy's `redundant_pub_crate` flagged the prior
 /// `pub(crate)` here. See
-/// [API stability audit](../../docs/architecture/api-stability-audit.md)
+/// [API stability audit](https://github.com/sebastienrousseau/static-site-generator/blob/main/docs/architecture/api-stability-audit.md)
 /// (Tier C) for context.
 #[derive(Debug, Clone, Default)]
 #[allow(clippy::struct_excessive_bools)]

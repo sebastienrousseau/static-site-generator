@@ -37,7 +37,7 @@
 - [Overview](#overview) — what SSG compiles, and from what
 - [Why this approach?](#why-this-approach) — design rationale, and what it costs
 - [Architecture](#architecture) — the build pipeline, stage by stage
-- [Benchmarks](#benchmarks) — headline figures; methodology and the [latest nightly run](BENCHMARKS.md#latest-nightly-run) in [`BENCHMARKS.md`](BENCHMARKS.md)
+- [Benchmarks](#benchmarks) — headline figures; methodology and the [latest nightly run](https://github.com/sebastienrousseau/static-site-generator/blob/main/BENCHMARKS.md#latest-nightly-run) in [`BENCHMARKS.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/BENCHMARKS.md)
 - [Features](#features) — capability matrix
 - [The CLI](#the-cli) — subcommands, build flags, legacy form
 - [Library Usage](#library-usage) — plugins, schemas, the AI pipeline
@@ -49,7 +49,7 @@
 - [Stability guarantees](#stability-guarantees) — what a version bump promises
 - [Minimum supported Rust version](#minimum-supported-rust-version) — the policy, not just the number
 - [When not to use SSG](#when-not-to-use-ssg) — limitations, stated plainly
-- [Development](#development) — make targets, CI workflows, fuzzing; full guide in [`DEVELOPMENT.md`](DEVELOPMENT.md)
+- [Development](#development) — make targets, CI workflows, fuzzing; full guide in [`DEVELOPMENT.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/DEVELOPMENT.md)
 - [Security](#security) — guarantees, supply chain, reporting
 - [Documentation](#documentation) — every reference document
 - [License](#license)
@@ -143,7 +143,7 @@ SSG generates static websites from Markdown content, YAML frontmatter, and `Mini
 - **Incremental builds** -- content fingerprinting via FNV-1a hashing and dependency graph
 - **Bounded-memory batch compilation** -- configurable memory budgets for 100K+ page sites
 - **WCAG 2.2 AA** -- accessibility checked on every build (non-blocking by default; reports written to `accessibility-report.json` + `wcag-compliance.json`) and gated in CI by axe-core. Build-failure on a11y violations is opt-in via the `STRICT_A11Y` env var (implemented in v0.0.40)
-- **Zero unsafe code** -- `unsafe` code forbidden or denied in every published crate (details in [`SECURITY.md`](SECURITY.md))
+- **Zero unsafe code** -- `unsafe` code forbidden or denied in every published crate (details in [`SECURITY.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/SECURITY.md))
 
 ---
 
@@ -169,13 +169,13 @@ Three choices follow from that, and each has a cost worth stating:
    binary self-contained. The cost is that genuinely concurrent I/O —
    the dev server, the HMR socket — uses threads rather than tasks, which
    is heavier per connection than an async runtime would be. The
-   reasoning is recorded in [`docs/adr/`](docs/adr/).
+   reasoning is recorded in [`docs/adr/`](https://github.com/sebastienrousseau/static-site-generator/tree/main/docs/adr/).
 
 3. **No `unsafe` in the shipped crates.** No published crate contains an
    `unsafe` block; the only one in the tree is the counting allocator of
    `ssg-heap-probe`, an unpublished test tool. Memory-safety review is therefore a property of the
    compiler rather than of code review, and the Miri job
-   ([`.github/workflows/miri.yml`](.github/workflows/miri.yml)) checks the
+   ([`.github/workflows/miri.yml`](https://github.com/sebastienrousseau/static-site-generator/blob/main/.github/workflows/miri.yml)) checks the
    dependency surface rather than our own. The cost is that a few
    optimisations available through raw pointers are simply unavailable.
 
@@ -240,7 +240,7 @@ graph TD
 | 100,000+ | Bounded-memory batches | Configurable via `--max-memory` |
 
 Reproduce: `cargo bench --bench bench -- scalability`. Larger corpus figures
-are tracked in [`BENCHMARKS.md`](BENCHMARKS.md) once measured by the nightly job.
+are tracked in [`BENCHMARKS.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/BENCHMARKS.md) once measured by the nightly job.
 
 ---
 
@@ -255,8 +255,8 @@ are tracked in [`BENCHMARKS.md`](BENCHMARKS.md) once measured by the nightly job
 | **SEO** | Meta description, Open Graph (title, description, type, url, image, locale), auto-generated OG social cards (SVG), Twitter Cards, canonical URLs, robots.txt, sitemaps with per-page lastmod, first-class topic-cluster taxonomy (hub + pillar indexes), related-post discovery via `Jaccard` tag/category overlap |
 | **Structured Data** | JSON-LD Article/WebPage with datePublished, dateModified, author, image, inLanguage, `BreadcrumbList` |
 | **Syndication** | RSS 2.0 with enclosures and categories, Atom 1.0, Google News sitemap |
-| **Accessibility** | WCAG 2.2 AA validation on every build (1.1.1, 1.3.1, 2.3.1, 2.4.4, 2.4.13, 2.5.8, 3.1.1, 3.2.6), axe-core Playwright CI, decorative image detection, heading hierarchy, ARIA landmarks; emits `wcag-compliance.json` matrix ([WCAG 2.2 + EAA guide](docs/guide/wcag-compliance.md)) |
-| **i18n** | Hreflang injection, `x-default` support, per-locale sitemaps, language switcher HTML. Translated slugs — pages pair across locales by a `translation_key` front-matter field rather than by identical path, so `/about/` and `/fr/a-propos/` are reciprocal alternates; pages without a key keep pairing by path. The default locale may serve from the site root (`/about/` alongside `/fr/a-propos/`), matching Hugo, Astro and Next.js ([i18n guide](docs/guide/i18n.md)) |
+| **Accessibility** | WCAG 2.2 AA validation on every build (1.1.1, 1.3.1, 2.3.1, 2.4.4, 2.4.13, 2.5.8, 3.1.1, 3.2.6), axe-core Playwright CI, decorative image detection, heading hierarchy, ARIA landmarks; emits `wcag-compliance.json` matrix ([WCAG 2.2 + EAA guide](https://github.com/sebastienrousseau/static-site-generator/blob/main/docs/guide/wcag-compliance.md)) |
+| **i18n** | Hreflang injection, `x-default` support, per-locale sitemaps, language switcher HTML. Translated slugs — pages pair across locales by a `translation_key` front-matter field rather than by identical path, so `/about/` and `/fr/a-propos/` are reciprocal alternates; pages without a key keep pairing by path. The default locale may serve from the site root (`/about/` alongside `/fr/a-propos/`), matching Hugo, Astro and Next.js ([i18n guide](https://github.com/sebastienrousseau/static-site-generator/blob/main/docs/guide/i18n.md)) |
 | **Images** | Responsive `<picture>` with WebP sources, `srcset` at 320/640/1024/1440, lazy loading, CLS prevention, optional `cdn_prefix` for serving local image assets from a CDN host |
 | **Templates** | `MiniJinja` engine with inheritance, loops, conditionals, custom filters |
 | **Search** | Client-side full-text search with modal UI, 28 locale translations, `Ctrl+K` / `Cmd+K` |
@@ -270,9 +270,9 @@ are tracked in [`BENCHMARKS.md`](BENCHMARKS.md) once measured by the nightly job
 | **Edge RPC** | `#[ssg_rpc]` proc-macro, JSON-over-POST dispatch, schemars 1.2 + custom JSON-Schema → TypeScript emitter, golden `.d.ts` test |
 | **Edge headers** | Per-host emitters for Cloudflare `_headers`, Netlify `_headers`, Vercel `vercel.json` with PQC posture guidance — emits current best-practice TLS/PQC configuration guidance for your CDN (X25519+ML-KEM-768 hybrid notes); ML-DSA content-provenance signing is roadmap (#579) |
 | **Audit CLI** | `ssg audit` runs 15 gates (WCAG 2.2 AAA, JSON-LD, hreflang, lang consistency, CSP+SRI, PQC TLS, HTML5, broken links, OG, markdown lint, perf budget, AI discovery, RSS/Atom, image opt, search index integrity); JSON / `JUnit` / **SARIF v2.1.0** / text outputs (v0.0.45 #562, GitHub Code Scanning ingestible) |
-| **Architecture Decision Records** | Six baseline ADRs under [`docs/adr/`](docs/adr/) in Nygard format documenting the tokio-free architecture, Rayon orchestration, `lol_html` selection, sync `tungstenite` HMR, `ureq` LLM transport, and CycloneDX-over-SPDX SBOM choice. CI-enforced `adr: ADR-NNNN` citation graph (v0.0.45 #557) |
-| **Supply-chain attestation** | `cargo-vet` (v0.0.45 #561) layers per-crate audit attestation over `cargo deny`'s license + CVE checks. Imports Mozilla Firefox, Bytecode Alliance, and Google trust sets; exemption-reduction policy in [`supply-chain/README.md`](supply-chain/README.md) |
-| **Concurrency proofs** | Miri job ([`.github/workflows/miri.yml`](.github/workflows/miri.yml), v0.0.45 #560) runs `cargo miri test --lib` on a nightly schedule + `run-miri`-labelled PRs. Loom + Kani follow in v0.0.46 (#564 / #565) |
+| **Architecture Decision Records** | Six baseline ADRs under [`docs/adr/`](https://github.com/sebastienrousseau/static-site-generator/tree/main/docs/adr/) in Nygard format documenting the tokio-free architecture, Rayon orchestration, `lol_html` selection, sync `tungstenite` HMR, `ureq` LLM transport, and CycloneDX-over-SPDX SBOM choice. CI-enforced `adr: ADR-NNNN` citation graph (v0.0.45 #557) |
+| **Supply-chain attestation** | `cargo-vet` (v0.0.45 #561) layers per-crate audit attestation over `cargo deny`'s license + CVE checks. Imports Mozilla Firefox, Bytecode Alliance, and Google trust sets; exemption-reduction policy in [`supply-chain/README.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/supply-chain/README.md) |
+| **Concurrency proofs** | Miri job ([`.github/workflows/miri.yml`](https://github.com/sebastienrousseau/static-site-generator/blob/main/.github/workflows/miri.yml), v0.0.45 #560) runs `cargo miri test --lib` on a nightly schedule + `run-miri`-labelled PRs. Loom + Kani follow in v0.0.46 (#564 / #565) |
 | **Feature-matrix CI** | `cargo hack check --feature-powerset --depth 2` (v0.0.45 #584) exercises every reachable subset of `{ai, benchmark, cli, image-optimization, otel, templates, test-fault-injection}` on every PR — catches cfg-gating gaps before they merge |
 | **Agentic discovery** | Opt-in `/agents.txt` (robots-style AI agent allow/deny), `/.well-known/ai-plugin.json` (`OpenAI` plugin manifest), `/.well-known/mcp.json` (Model Context Protocol registry with auto-populated resources) |
 | **ISO 20022 JSON-LD** | Schema.org descriptors for regulated financial sites: `BankAccount`, `FinancialProduct`, `MonetaryAmount`, `PaymentInstrument`, `RegulatedFinancialInstitution`. Built-in IBAN + BIC validators |
@@ -608,7 +608,7 @@ The nine published themes — `apex`, `atlas`, `kaishi`, `kinetic`,
 ### What a version bump promises
 
 This project is `0.0.x` until `0.0.999`
-([ADR-0009](docs/adr/0009-versioning-policy-0.0.x-until-0.0.999.md)).
+([ADR-0009](https://github.com/sebastienrousseau/static-site-generator/blob/main/docs/adr/0009-versioning-policy-0.0.x-until-0.0.999.md)).
 Under Cargo's semantic-versioning rules every `0.0.z` release is its own
 compatibility island, so **any release may contain a breaking change**.
 That is stated plainly rather than implied: pin an exact version if you
@@ -619,7 +619,7 @@ What the project does instead of a promise it cannot yet keep:
 - `cargo-semver-checks` runs on every push against the published
   baseline, so an accidental API break is caught and has to be
   deliberate.
-- Every breaking change is called out in [`CHANGELOG.md`](CHANGELOG.md)
+- Every breaking change is called out in [`CHANGELOG.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/CHANGELOG.md)
   under the release that made it, with the migration.
 
 ### The output-stability rule
@@ -662,7 +662,7 @@ independently. The dependency floor is 1.88, from `time-macros`,
 `staticdatagen` and the `oxc_*` crates. The current 1.89.0 is the one
 exception: a maintainer decision to share one floor with his other Rust
 crates, recorded in
-[ADR-0010](docs/adr/0010-msrv-1.89-shared-floor.md).
+[ADR-0010](https://github.com/sebastienrousseau/static-site-generator/blob/main/docs/adr/0010-msrv-1.89-shared-floor.md).
 
 - It may rise in **any release**, because a `0.0.z` release carries no
   compatibility promise (see above).
@@ -741,10 +741,10 @@ make clean        # remove build artifacts
 | `wasm.yml` | push, PR | Build and test ssg-core + ssg-wasm for wasm32 |
 | `readability-gate.yml` | PR | Flesch-Kincaid audit on docs and content |
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) for the full developer guide —
+See [DEVELOPMENT.md](https://github.com/sebastienrousseau/static-site-generator/blob/main/DEVELOPMENT.md) for the full developer guide —
 notably the table mapping every CI job to the exact command that
 reproduces it locally, which is CI-checked against the workflow. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for signed commits and PR
+[CONTRIBUTING.md](https://github.com/sebastienrousseau/static-site-generator/blob/main/CONTRIBUTING.md) for signed commits and PR
 guidelines.
 
 ---
@@ -754,18 +754,18 @@ guidelines.
 <details>
 <summary><b>Safety guarantees and compliance</b></summary>
 
-- `unsafe` code forbidden or denied in every published crate (details in [`SECURITY.md`](SECURITY.md))
+- `unsafe` code forbidden or denied in every published crate (details in [`SECURITY.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/SECURITY.md))
 - CSP build-time extraction: all inline styles and scripts moved to external files with SRI hashes. Zero `unsafe-inline`
 - Path traversal prevention with `..` detection and symlink rejection
 - File size limits and directory depth bounds
 - A published vulnerability advisory against any crate in the graph fails CI (`cargo deny check`); the unmaintained-crate warnings it accepts are listed with reasons in `deny.toml`
 - `cargo deny` -- license, advisory, ban, and source checks
-- `cargo vet` -- per-crate audit attestation; imports Mozilla Firefox, Bytecode Alliance, and Google trust sets. See [`supply-chain/README.md`](supply-chain/README.md)
+- `cargo vet` -- per-crate audit attestation; imports Mozilla Firefox, Bytecode Alliance, and Google trust sets. See [`supply-chain/README.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/supply-chain/README.md)
 - `CycloneDX` SBOM generated as release artifact with Sigstore attestation
 - SPDX license headers on all source files
 - Signed commits enforced via SSH ED25519
 
-See [docs/whitepaper/csp-without-compromise.md](docs/whitepaper/csp-without-compromise.md) for the full CSP security architecture.
+See [docs/whitepaper/csp-without-compromise.md](https://github.com/sebastienrousseau/static-site-generator/blob/main/docs/whitepaper/csp-without-compromise.md) for the full CSP security architecture.
 
 </details>
 
@@ -863,16 +863,16 @@ See [docs/whitepaper/csp-without-compromise.md](docs/whitepaper/csp-without-comp
 
 | Document | Contents |
 | --- | --- |
-| [`BENCHMARKS.md`](BENCHMARKS.md) | Performance methodology, CI budgets, comparison tables, and the [latest nightly figures](BENCHMARKS.md#latest-nightly-run) |
-| [`DEVELOPMENT.md`](DEVELOPMENT.md) | Toolchain setup, running every CI gate locally, test layout, release model |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the build pipeline fits together, for contributors |
-| [`docs/packaging.md`](docs/packaging.md) | For distribution maintainers: licence grant, toolchain floor, offline builds, install layout, signature verification |
-| [`SECURITY.md`](SECURITY.md) | Reporting policy, supported versions, guarantees |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Development workflow and review expectations |
-| [`docs/adr/`](docs/adr/) | Architecture Decision Records in Nygard format |
-| [`docs/guide/`](docs/guide/) | Configuration, content, i18n, search, SEO, deployment |
-| [`supply-chain/README.md`](supply-chain/README.md) | `cargo-vet` policy and exemption burn-down |
-| [`docs/SUMMARY.md`](docs/SUMMARY.md) | User Manual — every guide, reference and decision, rendered with `mdbook serve` |
+| [`BENCHMARKS.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/BENCHMARKS.md) | Performance methodology, CI budgets, comparison tables, and the [latest nightly figures](https://github.com/sebastienrousseau/static-site-generator/blob/main/BENCHMARKS.md#latest-nightly-run) |
+| [`DEVELOPMENT.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/DEVELOPMENT.md) | Toolchain setup, running every CI gate locally, test layout, release model |
+| [`docs/ARCHITECTURE.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/docs/ARCHITECTURE.md) | How the build pipeline fits together, for contributors |
+| [`docs/packaging.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/docs/packaging.md) | For distribution maintainers: licence grant, toolchain floor, offline builds, install layout, signature verification |
+| [`SECURITY.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/SECURITY.md) | Reporting policy, supported versions, guarantees |
+| [`CONTRIBUTING.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/CONTRIBUTING.md) | Development workflow and review expectations |
+| [`docs/adr/`](https://github.com/sebastienrousseau/static-site-generator/tree/main/docs/adr/) | Architecture Decision Records in Nygard format |
+| [`docs/guide/`](https://github.com/sebastienrousseau/static-site-generator/tree/main/docs/guide/) | Configuration, content, i18n, search, SEO, deployment |
+| [`supply-chain/README.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/supply-chain/README.md) | `cargo-vet` policy and exemption burn-down |
+| [`docs/SUMMARY.md`](https://github.com/sebastienrousseau/static-site-generator/blob/main/docs/SUMMARY.md) | User Manual — every guide, reference and decision, rendered with `mdbook serve` |
 | [docs.rs/ssg](https://docs.rs/ssg) | Generated API reference |
 
 ---
@@ -881,6 +881,6 @@ See [docs/whitepaper/csp-without-compromise.md](docs/whitepaper/csp-without-comp
 
 Dual-licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) or [MIT](https://opensource.org/licenses/MIT), at your option.
 
-See [CHANGELOG.md](CHANGELOG.md) for release history.
+See [CHANGELOG.md](https://github.com/sebastienrousseau/static-site-generator/blob/main/CHANGELOG.md) for release history.
 
 <p align="right"><a href="#contents">Back to Top</a></p>

@@ -97,5 +97,5 @@ available, adding zero overhead to non-AI builds.
 
 - [llms.txt specification](https://llmstxt.org/)
 - [Ollama API documentation](https://github.com/ollama/ollama/blob/main/docs/api.md)
-- [SSG AI Plugin source](https://github.com/sebastienrousseau/static-site-generator/blob/main/src/ai.rs)
-- [SSG LLM Plugin source](https://github.com/sebastienrousseau/static-site-generator/blob/main/src/llm.rs)
+- [SSG AI Plugin source](https://github.com/sebastienrousseau/static-site-generator/blob/main/src/plugins/ai.rs)
+- [SSG LLM Plugin source](https://github.com/sebastienrousseau/static-site-generator/blob/main/src/plugins/llm.rs)
