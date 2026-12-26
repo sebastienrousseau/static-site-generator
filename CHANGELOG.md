@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- `ammonia` 4.2.7 (RUSTSEC-2026-0716, a `javascript:` URL let through on
+  the MathML `set` element), in both `Cargo.lock` and `fuzz/Cargo.lock`.
+  Transitive.
+
+### Fixed
+
+- **The accessibility CSS check no longer panics on an unterminated
+  block** that ends in a multi-byte character (found by `fuzz_a11y`), and
+  no longer garbles non-ASCII text such as `content: "→"`.
+- **Broken links on docs.static-site-generator.com.** The README is the
+  API reference's front page, where its relative links answered 404, so
+  it now links to repository files by URL. Links copied from `tracing`'s
+  own documentation lead to docs.rs. `scripts/docs-links.py` checks every
+  link of the built reference before it is deployed.
+
 ### Added
 
 - **`glama.json` and the Glama badge** for the `ssg-mcp` server, so
